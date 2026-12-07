@@ -1,21 +1,11 @@
 # AI use and authorship
 
-This is a working record for Mahir to review before submission.
+I’m Mahir. I used GPT and Codex to implement the PDF chatbot. They wrote most of the code and tests. My role was to set the priorities and ask for these changes.
 
-## Tools and contributions
-
-Mahir supplied the two PDFs, asked for the repository structure before implementation, requested bonus work, provided the private repository and asked how to verify the result himself. Codex read the brief and book, designed the implementation, wrote the application and tests, drafted the documentation, and ran the evaluation. Codex also prepared the demo walkthrough and its synthetic narration. The code, evaluation, figure descriptions and prose in this version are predominantly AI-written. Mahir has not claimed authorship of those implementation changes.
-
-The running chatbot uses all-MiniLM-L6-v2 to embed text and Qwen2.5-3B-Instruct to answer from retrieved excerpts during the recorded tests. Codex inspected the rendered figures and supplied searchable descriptions. Python handles the verified table filters, loan decisions and arithmetic.
-
-## An AI mistake and how it was found
-
-During development, the local model responded “Approve” for income above 40k and a debt ratio of 0.5 and “Reject” for the same income and a ratio of exactly 0.45. It cited the correct figure in both cases. Codex compared the live responses to the labeled arrows in Figure 7.1.1 on PDF page 33. The debt node says “above 0.45.” Equality follows the no edge to Approve, while 0.5 follows the yes edge to Reject. Codex transcribed the branches into a structured tree and reran both cases. The baseline responses and final rerun are retained in the test report.
-
-Codex also made an extraction mistake of its own. Its initial crop of the workflow diagram clipped the right edges of two boxes. Reviewing the rendered Figure 1.5.1 against page 8 exposed the clipped boundaries. Codex widened the crop and reopened it to verify both boxes and arrows fit.
-
-## A design decision Mahir changed
-
-Codex’s first web interface waited for the complete model response before displaying an answer. After the functional build, Mahir asked for an evidence-supported answer to start appearing during generation. He also asked to measure retrieval, first visible text, generation time and total latency against the original 25 questions. His reason was that an accurate answer could still take too long to appear.
-
-Mahir prioritized streaming, caching and context size before switching models. Codex implemented and benchmarked that request with the same model, keeping citations, the evidence viewer, Python calculations and explicit refusals. The performance requirements were Mahir’s design input. The implementation, instrumentation and measurements were produced by Codex.
+1. **Plan the project first.** I asked for the repository structure before coding began and requested the bonus features alongside the core chatbot.
+2. **Speed up retrieval.** I asked to reuse the document embeddings, metadata and frequently retrieved passages so the chatbot could answer without processing the same PDF again.
+3. **Stream answers with evidence.** I asked to change the original interface because it made me wait for the entire response. I wanted each part to appear as soon as its supporting passage was checked, with the page citation beside it.
+4. **Match the work to the question.** I wanted a definition such as “What is overfitting?” to take a short path. A question comparing two house prices should use the book’s formula and show both calculations. I asked to send only the passages each question needed.
+5. **Reduce API overhead.** I asked to avoid duplicate model calls and improve asynchronous processing. I wanted to measure those improvements before considering a faster model.
+6. **Preserve answer quality.** I asked to keep the evidence viewer, correct table lookups and calculations, and an explicit “I don’t know” when the book has no answer. One earlier mistake showed why this mattered. The chatbot rejected a loan at a debt ratio of exactly 0.45 despite citing the right figure. Codex caught the error by tracing the branches on PDF page 33.
+7. **Measure the result.** I asked for a before-and-after comparison of average response time, time to first visible answer text, retrieval time, generation time and accuracy on the same 25 questions.
