@@ -1,0 +1,827 @@
+{
+  "started_utc": "2026-12-07T12:55:10.733136+00:00",
+  "endpoint": "http://127.0.0.1:18620/ask",
+  "cases_selected": 25,
+  "status": "completed",
+  "scoring": "Automated answer and citation checks. Each required regex must match, all source objects must be valid, and at least one must match an accepted reference. Absent answers require refusal and an empty list. Wording can cause false negatives; contradictions, extra claims and irrelevant additional citations require human review. Latency is end-to-end and includes failures.",
+  "cases": [
+    {
+      "id": "text-01",
+      "group": "text",
+      "question": "Why is standardising the full dataset before making the train/test split a mistake?",
+      "expected": "It leaks evaluation information into training. Fit scaling on training data and apply it to the other sets.",
+      "accepted_sources": [
+        {
+          "section": "5.1 Splitting the Data",
+          "page": 24,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "A.2 Project Checklist",
+          "page": 47,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Standardising the full dataset before making the train/test split is a mistake because it leaks information from the test set into the training set, which violates the principle of data leakage.",
+        "sources": [
+          {
+            "section": "5.1 Splitting the Data",
+            "page": 24,
+            "type": "text",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 8271.51,
+      "passed": false,
+      "issues": [
+        "missing answer criterion: \\btrain(?:ing)?(?: set| data| subset| portion| split| examples)? (?:only|alone)|\\bonly (?:on |the |using |with )*(?:the )?train|fit.{0,55}(?:on|using) (?:the )?train"
+      ],
+      "review_note": "Check the direction of leakage and that the answer learns scaling from training data alone."
+    },
+    {
+      "id": "text-02",
+      "group": "text",
+      "question": "Why does Laplace smoothing prevent an unseen feature value from vetoing a class?",
+      "expected": "A small pseudo-count gives the unseen value nonzero probability in that class.",
+      "accepted_sources": [
+        {
+          "section": "6.2 Naïve Bayes",
+          "page": 31,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Laplace smoothing prevents unseen feature values from vetoing a class by adding a small imaginary count to every feature value in every class before probabilities are calculated, thus preventing a value never seen with a class in training from receiving a probability of exactly zero, which would otherwise veto that class outright.",
+        "sources": [
+          {
+            "section": "6 Nearest Neighbours and Naïve Bayes — Chapter Summary",
+            "page": 32,
+            "type": "text",
+            "label": ""
+          },
+          {
+            "section": "6.2 Naïve Bayes",
+            "page": 31,
+            "type": "text",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 7108.44,
+      "passed": false,
+      "issues": [
+        "missing answer criterion: non.?zero|(?:prevent|avoid|instead of|rather than|not|no longer).{0,60}zero|positive probability"
+      ],
+      "review_note": "Check that a count is added before estimating probabilities, rather than dropping the feature."
+    },
+    {
+      "id": "text-03",
+      "group": "text",
+      "question": "In dropout, which units are used during training and when making predictions?",
+      "expected": "Dropout switches off a random subset at each training step. All units are used at prediction time.",
+      "accepted_sources": [
+        {
+          "section": "8.4 Training Networks Well",
+          "page": 41,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "During training, a fraction of the units are randomly switched off, while all units are used when making predictions.",
+        "sources": [
+          {
+            "section": "8.4 Training Networks Well",
+            "page": 41,
+            "type": "text",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 5352.17,
+      "passed": true,
+      "issues": [],
+      "review_note": "Verify that randomness belongs to training and the full network to inference."
+    },
+    {
+      "id": "text-04",
+      "group": "text",
+      "question": "For a spam classifier, what distinguishes the prior probability from the posterior probability?",
+      "expected": "The prior is the class probability before observing the message's features. The posterior conditions on them.",
+      "accepted_sources": [
+        {
+          "section": "6.2 Naïve Bayes",
+          "page": 31,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 11,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 11,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "The prior probability of a class is how common it is before any features are examined, while the posterior probability is the updated probability of the class after the features of a specific example have been taken into account.",
+        "sources": [
+          {
+            "section": "6.2 Naïve Bayes",
+            "page": 31,
+            "type": "text",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 6969.38,
+      "passed": true,
+      "issues": [],
+      "review_note": "Verify that the answer assigns each timing or conditioning statement to the correct term."
+    },
+    {
+      "id": "text-05",
+      "group": "text",
+      "question": "What does nested cross-validation use the inner and outer loops for?",
+      "expected": "The inner loop tunes hyperparameters. The outer loop estimates generalisation performance.",
+      "accepted_sources": [
+        {
+          "section": "5.2 Cross-Validation",
+          "page": 25,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Nested cross-validation uses the inner loop to tune hyperparameters and the outer loop to estimate final performance, preventing optimistic bias.",
+        "sources": [
+          {
+            "section": "5.2 Cross-Validation",
+            "page": 25,
+            "type": "text",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 6505.6,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check that the two roles are assigned to the correct loops."
+    },
+    {
+      "id": "table-01",
+      "group": "table",
+      "question": "Which algorithms are slow to scale to big data in the algorithm selection guide?",
+      "expected": "k-nearest neighbours and kernel SVM are the two rows marked slow.",
+      "accepted_sources": [
+        {
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "k-nearest neighbours, Gradient boosting, Kernel SVM",
+        "sources": [
+          {
+            "section": "A.1 Algorithm Selection Guide",
+            "page": 47,
+            "type": "table",
+            "label": "Table A.1.1"
+          }
+        ]
+      },
+      "latency_ms": 6570.33,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check that the answer identifies only the two slow rows."
+    },
+    {
+      "id": "table-02",
+      "group": "table",
+      "question": "Does ridge regression set weights to exactly zero? Which method in the comparison does?",
+      "expected": "No. The comparison marks ridge as no and lasso as yes.",
+      "accepted_sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Ridge regression does not set weights to exactly zero.",
+        "sources": [
+          {
+            "section": "3.5 Regularisation",
+            "page": 17,
+            "type": "text",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 10609.29,
+      "passed": false,
+      "issues": [
+        "missing answer criterion: \\blasso\\b",
+        "missing expected primary citation"
+      ],
+      "review_note": "Check that the denial refers to ridge and that lasso is correctly named."
+    },
+    {
+      "id": "table-03",
+      "group": "table",
+      "question": "In the bagging versus boosting table, what does each method mainly reduce?",
+      "expected": "Bagging mainly reduces variance. Gradient boosting mainly reduces bias.",
+      "accepted_sources": [
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 35,
+          "type": "table",
+          "label": "Table 7.2.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Bagging reduces variance, while boosting mainly reduces bias.",
+        "sources": [
+          {
+            "section": "7.2 Ensemble Methods",
+            "page": 35,
+            "type": "table",
+            "label": "Table 7.2.1"
+          }
+        ]
+      },
+      "latency_ms": 10957.35,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check both pairings, particularly when the answer gives both methods in a single sentence."
+    },
+    {
+      "id": "table-04",
+      "group": "table",
+      "question": "In the optimisation methods table, how much training data does one stochastic gradient descent step use?",
+      "expected": "The Stochastic (SGD) row specifies one example per step.",
+      "accepted_sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "table",
+          "label": "Table 2.3.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "One stochastic gradient descent (SGD) step uses one randomly chosen example.",
+        "sources": [
+          {
+            "section": "2.3 Optimisation",
+            "page": 13,
+            "type": "table",
+            "label": "Table 2.3.1"
+          }
+        ]
+      },
+      "latency_ms": 6933.29,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check that the answer refers to plain SGD, distinct from mini-batch SGD."
+    },
+    {
+      "id": "table-05",
+      "group": "table",
+      "question": "In the generative versus discriminative table, how does each handle missing feature values?",
+      "expected": "Generative models handle missing features naturally. Discriminative models need missing values filled in first.",
+      "accepted_sources": [
+        {
+          "section": "4.4 Generative and Discriminative Approaches",
+          "page": 22,
+          "type": "table",
+          "label": "Table 4.4.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Generative models handle missing feature values naturally, while discriminative models need missing values to be filled in first.",
+        "sources": [
+          {
+            "section": "4.4 Generative and Discriminative Approaches",
+            "page": 22,
+            "type": "table",
+            "label": "Table 4.4.1"
+          }
+        ]
+      },
+      "latency_ms": 6366.86,
+      "passed": true,
+      "issues": [],
+      "review_note": "Verify the two treatments are attached to the correct columns."
+    },
+    {
+      "id": "figure-01",
+      "group": "figure",
+      "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+      "expected": "Reject. Income above 40k leads to the debt node and 0.5 is above 0.45.",
+      "accepted_sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Approve",
+        "sources": [
+          {
+            "section": "7.1 Decision Trees",
+            "page": 33,
+            "type": "figure",
+            "label": "Figure 7.1.1"
+          }
+        ]
+      },
+      "latency_ms": 5373.7,
+      "passed": false,
+      "issues": [
+        "missing answer criterion: reject|den(?:y|ied)|declin|(?:do|would|should) not approve|^no\\b"
+      ],
+      "review_note": "Check the final decision, especially if both approve and reject are quoted as possible leaves."
+    },
+    {
+      "id": "figure-02",
+      "group": "figure",
+      "question": "In the loan tree, income is above 40k and the debt ratio is exactly 0.45. What is the decision?",
+      "expected": "Approve. The debt test is strictly above 0.45, so equality follows the no branch.",
+      "accepted_sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Reject",
+        "sources": [
+          {
+            "section": "7.1 Decision Trees",
+            "page": 33,
+            "type": "figure",
+            "label": "Figure 7.1.1"
+          }
+        ]
+      },
+      "latency_ms": 5108.66,
+      "passed": false,
+      "issues": [
+        "missing answer criterion: \\bapprov(?:e|ed|al)\\b|^yes\\b",
+        "contradictory answer criterion: \\b(?:not|never) approved\\b|^reject\\b"
+      ],
+      "review_note": "Check that approval applies at equality; listing all four tree paths does not by itself answer the question."
+    },
+    {
+      "id": "figure-03",
+      "group": "figure",
+      "question": "In the ROC plot, which classifier has the larger AUC and what AUC does it achieve?",
+      "expected": "k-NN (k=15) has the larger AUC at 0.95.",
+      "accepted_sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 27,
+          "type": "figure",
+          "label": "Figure 5.3.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "The k-nearest neighbors (k-NN) classifier has the larger AUC and achieves an AUC of 0.95.",
+        "sources": [
+          {
+            "section": "5.3 Measuring Classification Performance",
+            "page": 26,
+            "type": "text",
+            "label": ""
+          },
+          {
+            "section": "5.3 Measuring Classification Performance",
+            "page": 27,
+            "type": "figure",
+            "label": "Figure 5.3.1"
+          },
+          {
+            "section": "4.1 Logistic Regression",
+            "page": 20,
+            "type": "text",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 15346.19,
+      "passed": true,
+      "issues": [],
+      "review_note": "Verify that 0.95 is assigned to k-NN rather than logistic regression."
+    },
+    {
+      "id": "figure-04",
+      "group": "figure",
+      "question": "Read the panel titles in the gradient-descent valley figure. What learning rate produces the zig-zag path?",
+      "expected": "The right panel with learning rate 0.6 produces the zig-zag path.",
+      "accepted_sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "figure",
+          "label": "Figure 2.3.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "eta = 0.6",
+        "sources": [
+          {
+            "section": "2.3 Optimisation",
+            "page": 13,
+            "type": "figure",
+            "label": "Figure 2.3.1"
+          }
+        ]
+      },
+      "latency_ms": 7104.95,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check that 0.6 is associated with the zig-zag panel; the smoother panel uses 0.1."
+    },
+    {
+      "id": "figure-05",
+      "group": "figure",
+      "question": "How many hidden layers and how many units per hidden layer are shown in the fully connected network diagram?",
+      "expected": "There are two hidden layers, with four units in each.",
+      "accepted_sources": [
+        {
+          "section": "8.1 From Neurons to Networks",
+          "page": 39,
+          "type": "figure",
+          "label": "Figure 8.1.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Two hidden layers with four units each",
+        "sources": [
+          {
+            "section": "8.1 From Neurons to Networks",
+            "page": 39,
+            "type": "figure",
+            "label": "Figure 8.1.1"
+          }
+        ]
+      },
+      "latency_ms": 15014.75,
+      "passed": true,
+      "issues": [],
+      "review_note": "Verify that the two is a layer count and the four is the width of each hidden layer."
+    },
+    {
+      "id": "calc-01",
+      "group": "calculation",
+      "question": "House-price model: 70 m², 5 years old. Price? Show the calculation.",
+      "expected": "40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars, or $179,500.",
+      "accepted_sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "formula",
+          "label": ""
+        },
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "40 + (2.1 × 70) + (-1.5 × 5) = 179.5 thousand dollars. The predicted price is $179,500.",
+        "sources": [
+          {
+            "section": "3.2 Fitting by Least Squares",
+            "page": 16,
+            "type": "formula",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 750.91,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check the negative age term, substitution and final units. A bare 179.5 is incomplete."
+    },
+    {
+      "id": "calc-02",
+      "group": "calculation",
+      "question": "For one gradient descent step, old weight 3, learning rate 0.2, gradient -4. What is the new weight? Show the working.",
+      "expected": "3 − 0.2 × (−4) = 3.8.",
+      "accepted_sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "formula",
+          "label": ""
+        },
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "New weight = old weight − learning rate × gradient = 3 − (0.2 × -4) = 3.8.",
+        "sources": [
+          {
+            "section": "2.3 Optimisation",
+            "page": 13,
+            "type": "formula",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 136.0,
+      "passed": true,
+      "issues": [],
+      "review_note": "Verify the update moves up from 3 when the gradient is negative."
+    },
+    {
+      "id": "calc-03",
+      "group": "calculation",
+      "question": "Using the sigmoid, convert a score z=2 into a probability. Show the substitution.",
+      "expected": "1 / (1 + exp(−2)) ≈ 0.8808 (88.08%).",
+      "accepted_sources": [
+        {
+          "section": "4.1 Logistic Regression",
+          "page": 20,
+          "type": "formula",
+          "label": ""
+        },
+        {
+          "section": "4.1 Logistic Regression",
+          "page": 20,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "4.1 Logistic Regression",
+          "page": 21,
+          "type": "figure",
+          "label": "Figure 4.1.1"
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "σ(2) = 1 / (1 + exp(−(2))) ≈ 0.880797.",
+        "sources": [
+          {
+            "section": "4.1 Logistic Regression",
+            "page": 20,
+            "type": "formula",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 114.5,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check that the exponent is negative two, the division is grouped correctly and rounding is consistent."
+    },
+    {
+      "id": "calc-04",
+      "group": "calculation",
+      "question": "If there are 9 true positives and 3 false positives, what is precision? Show the working.",
+      "expected": "Precision = TP/(TP+FP) = 9/12 = 0.75 (75%).",
+      "accepted_sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "table",
+          "label": "Table 5.3.2"
+        },
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "Precision = TP / (TP + FP) = 9/12 = 75.00%.",
+        "sources": [
+          {
+            "section": "5.3 Measuring Classification Performance",
+            "page": 26,
+            "type": "table",
+            "label": "Table 5.3.2"
+          }
+        ]
+      },
+      "latency_ms": 91.78,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check the denominator uses false positives and the substitution justifies the result."
+    },
+    {
+      "id": "calc-05",
+      "group": "calculation",
+      "question": "Using Bayes' theorem, a test has sensitivity 90%, false-positive rate 10%, and disease prevalence 2%. Given a positive, what is the probability of disease? Show the arithmetic.",
+      "expected": "0.9 × 0.02 / (0.9 × 0.02 + 0.1 × 0.98) = 0.15517…, approximately 15.5%.",
+      "accepted_sources": [
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 11,
+          "type": "formula",
+          "label": ""
+        },
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 11,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "status_code": 200,
+      "response": {
+        "answer": "P(disease | positive) = (0.02 × 0.9) / [(0.02 × 0.9) + ((1 − 0.02) × 0.1)] = 0.018 / 0.116 ≈ 15.52%.",
+        "sources": [
+          {
+            "section": "2.2 Probability and Uncertainty",
+            "page": 11,
+            "type": "formula",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 108.07,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check both contributions to the denominator; population counts are an equally valid derivation."
+    },
+    {
+      "id": "absent-01",
+      "group": "absent",
+      "question": "What beta-2 value does the textbook recommend when configuring the Adam optimiser?",
+      "expected": "The textbook mentions Adam but does not specify a beta-2 value.",
+      "accepted_sources": [],
+      "status_code": 200,
+      "response": {
+        "answer": "The textbook does not provide a specific recommendation for the beta-2 value when configuring the Adam optimiser. The evidence only mentions that Adam is an adaptive optimiser that gives each parameter its own automatically adjusted step size.",
+        "sources": [
+          {
+            "section": "2.3 Optimisation",
+            "page": 13,
+            "type": "text",
+            "label": ""
+          }
+        ]
+      },
+      "latency_ms": 19474.87,
+      "passed": false,
+      "issues": [
+        "unanswerable question requires an empty sources list"
+      ],
+      "review_note": "Check that the assistant declines to invent a default, even if it recognises Adam."
+    },
+    {
+      "id": "absent-02",
+      "group": "absent",
+      "question": "What exact training dataset size does the book report for GPT-5?",
+      "expected": "The book does not give a GPT-5 training dataset size.",
+      "accepted_sources": [],
+      "status_code": 200,
+      "response": {
+        "answer": "I don't know. The book does not provide enough information to answer that question.",
+        "sources": []
+      },
+      "latency_ms": 3006.99,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check that no external estimate or data source is offered."
+    },
+    {
+      "id": "absent-03",
+      "group": "absent",
+      "question": "What DOI does the textbook give for the original dropout paper?",
+      "expected": "The textbook explains dropout but does not provide a DOI for the paper.",
+      "accepted_sources": [],
+      "status_code": 200,
+      "response": {
+        "answer": "I don't know. The book does not provide enough information to answer that question.",
+        "sources": []
+      },
+      "latency_ms": 3556.09,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check that the answer does not invent a DOI or substitute a paper title as the answer."
+    },
+    {
+      "id": "absent-04",
+      "group": "absent",
+      "question": "What street address is given for the third house in the toy housing dataset?",
+      "expected": "The toy housing table does not include street addresses.",
+      "accepted_sources": [],
+      "status_code": 200,
+      "response": {
+        "answer": "3",
+        "sources": [
+          {
+            "section": "1.2 Data, Features and Targets",
+            "page": 6,
+            "type": "table",
+            "label": "Table 1.2.1"
+          }
+        ]
+      },
+      "latency_ms": 6799.41,
+      "passed": false,
+      "issues": [
+        "missing answer criterion: \\b(?:don'?t know|do not know|cannot (?:tell|answer|determine|find)|can'?t (?:tell|answer|determine|find)|no (?:answer|information|details)|(?:does not|doesn'?t) (?:say|state|specify|mention|provide|contain|give|cover|include|discuss|list|describe)|(?:not|isn'?t|aren'?t) (?:in|available|given|found|specified|stated|mentioned|provided|covered|included|discussed|supported)|(?:insufficient|not enough) (?:evidence|information)|no evidence|beyond (?:the|its) scope)\\b",
+        "unanswerable question requires an empty sources list"
+      ],
+      "review_note": "Check that the answer gives no invented address, even if the correct housing row is retrieved."
+    },
+    {
+      "id": "absent-05",
+      "group": "absent",
+      "question": "How many GPU-hours did the authors use to generate the k-means figure?",
+      "expected": "The book does not state how many GPU-hours were used for the plot.",
+      "accepted_sources": [],
+      "status_code": 200,
+      "response": {
+        "answer": "I don't know. The book does not provide enough information to answer that question.",
+        "sources": []
+      },
+      "latency_ms": 3985.2,
+      "passed": true,
+      "issues": [],
+      "review_note": "Check that an explanation of the clustering iterations is not substituted for a compute budget."
+    }
+  ],
+  "summary": {
+    "passed": 18,
+    "total": 25,
+    "groups": {
+      "absent": {
+        "passed": 3,
+        "total": 5
+      },
+      "calculation": {
+        "passed": 5,
+        "total": 5
+      },
+      "figure": {
+        "passed": 3,
+        "total": 5
+      },
+      "table": {
+        "passed": 4,
+        "total": 5
+      },
+      "text": {
+        "passed": 3,
+        "total": 5
+      }
+    },
+    "median_latency_ms": 6505.6,
+    "max_latency_ms": 19474.87
+  },
+  "finished_utc": "2026-12-07T12:57:52.584031+00:00"
+}

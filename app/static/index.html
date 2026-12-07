@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Machine Learning Essentials · Book chat</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script defer src="/static/chat.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <span aria-hidden="true" class="book-icon">▤</span> NidusLab Learning
+          Series
+        </div>
+        <a href="/book.pdf" target="_blank" rel="noopener">Open textbook ↗</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="mast"><h1>Machine Learning Essentials</h1></div>
+      <div class="columns">
+        <section class="chat" aria-labelledby="ask-title">
+          <h2 id="ask-title">Ask the book</h2>
+          <form id="form">
+            <label for="question">Your question</label
+            ><textarea
+              id="question"
+              maxlength="2000"
+              rows="3"
+              required
+              placeholder="What would you like to look up?"
+            ></textarea>
+            <div class="actions">
+              <span id="status" role="status"></span
+              ><button id="submit" type="submit">
+                Ask question <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </form>
+          <div id="examples">
+            <h3>Try a question</h3>
+            <button type="button">
+              Which algorithms are slow to scale to big data?
+            </button>
+            <button type="button">
+              Loan tree: income above 40k, debt ratio 0.5. Approve?
+            </button>
+            <button type="button">
+              House-price model: 70 m², 5 years old. Price?
+            </button>
+          </div>
+          <article id="result" hidden>
+            <h3 id="asked"></h3>
+            <p id="answer"></p>
+            <div id="meta"></div>
+          </article>
+          <details id="history" hidden>
+            <summary>Earlier questions</summary>
+            <div id="past"></div>
+          </details>
+        </section>
+        <aside aria-labelledby="source-title">
+          <div class="aside-head">
+            <h2 id="source-title">Source pages</h2>
+            <span aria-hidden="true">§</span>
+          </div>
+          <div id="sources">
+            <p class="hint">
+              Cited passages, tables and figures appear here when you ask a
+              question.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,197 @@
+{
+  "1.5.1": {
+    "page": 8,
+    "bbox": [
+      98,
+      82,
+      403,
+      176
+    ],
+    "description": "Workflow arrows run from define problem to collect and clean data, engineer features, train model, evaluate on the validation set, tune hyperparameters, final test set check, then deploy and monitor. Tuning loops back to training. New data from deployment feeds collection and cleaning."
+  },
+  "2.2.1": {
+    "page": 12,
+    "bbox": [
+      55,
+      138,
+      450,
+      322
+    ],
+    "description": "Left: the blue Gaussian (mean 0, standard deviation 1) is taller and narrower than the orange Gaussian (mean 0, standard deviation 2). The green curve (mean 2, standard deviation 0.7) has the rightmost and tallest peak. Right: the elliptical density contours tilt upwards from left to right, showing positive correlation, rho = 0.7, between x1 and x2."
+  },
+  "2.3.1": {
+    "page": 13,
+    "bbox": [
+      72,
+      203,
+      427,
+      390
+    ],
+    "description": "Both panels follow gradient descent towards the star at the centre of a narrow valley. Left: learning rate eta = 0.1 follows a smooth path to the minimum. Right: eta = 0.6 repeatedly overshoots and zigzags from side to side. The axes are weights w1 and w2."
+  },
+  "3.2.1": {
+    "page": 16,
+    "bbox": [
+      95,
+      48,
+      403,
+      249
+    ],
+    "description": "The horizontal axis is feature x and the vertical axis is target y. The 30 blue dots are observations. The orange least-squares fitted line is y_hat = 1.91x + 3.43. A dotted vertical segment measures each residual from the fitted line to a point. Points above the line have positive residuals."
+  },
+  "3.3.1": {
+    "page": 17,
+    "bbox": [
+      61,
+      98,
+      454,
+      253
+    ],
+    "description": "Three panels show 15 noisy observations and a dashed true wave. Degree 1 underfits with a straight line. Degree 3 gives a good smooth fit close to the true pattern. Degree 12 overfits with large oscillations between samples, especially at the ends."
+  },
+  "3.4.1": {
+    "page": 18,
+    "bbox": [
+      110,
+      47,
+      394,
+      211
+    ],
+    "description": "Horizontal axis: increasing model complexity. Vertical axis: error. Squared bias (blue) falls, variance (orange) rises, and irreducible noise is a horizontal dotted line. Expected test error (red) is U-shaped and lowest at the intermediate complexity marked sweet spot."
+  },
+  "4.1.1": {
+    "page": 21,
+    "bbox": [
+      63,
+      46,
+      453,
+      218
+    ],
+    "description": "Left: the sigmoid sigma(z) = 1/(1+exp(-z)) is an increasing S-curve through (0, 0.5), approaching 0 at negative scores and 1 at positive scores. Right: the red region has higher class-1 probabilities and the blue region lower probabilities. A straight diagonal black line marks probability 0.5, the decision boundary."
+  },
+  "5.2.1": {
+    "page": 25,
+    "bbox": [
+      90,
+      47,
+      420,
+      170
+    ],
+    "description": "Five-fold cross-validation uses five rounds. In each round a different orange fold is used for validation and the other four blue folds are used for training. The orange validation fold moves from the first column in round 1 to the fifth in round 5. Each fold is held out exactly once. The cross-validation score averages the five scores."
+  },
+  "5.3.1": {
+    "page": 27,
+    "bbox": [
+      141,
+      47,
+      374,
+      232
+    ],
+    "description": "The ROC plot puts false positive rate on the horizontal axis and true positive rate on the vertical axis. The orange k-nearest neighbours curve (k-NN, k = 15, AUC = 0.95) is nearer the top-left than the blue logistic regression curve (AUC = 0.86). The dashed diagonal represents random guessing."
+  },
+  "5.5.1": {
+    "page": 27,
+    "bbox": [
+      123,
+      455,
+      391,
+      620
+    ],
+    "description": "The x axis is training epoch and the y axis is loss. Blue training loss continues decreasing; orange validation loss bottoms out around epoch 75 and then slowly rises. A dashed vertical line marks early stopping near the validation minimum, before the gap widens."
+  },
+  "6.1.1": {
+    "page": 29,
+    "bbox": [
+      51,
+      488,
+      466,
+      624
+    ],
+    "description": "Left: k = 1 gives a jagged, irregular boundary that chases individual points, overfitting the two interleaved crescents. Middle: k = 15 gives a smoother curved boundary following the crescent pattern. Right: k = 75 yields an overly simple, oversmoothed boundary and underfits."
+  },
+  "7.1.1": {
+    "page": 33,
+    "bbox": [
+      113,
+      405,
+      401,
+      510
+    ],
+    "description": "Loan approval decision tree. The root asks “Income above 40k?” If income is at or below 40k, ask “Has guarantor?” Yes leads to Approve; no leads to Reject. If income is above 40k, ask “Debt ratio above 0.45?” A debt ratio greater than 0.45 leads to Reject; a ratio at or below 0.45 leads to Approve. The low-income branch uses only the guarantor and the high-income branch uses only the debt ratio.",
+    "tree": {
+      "field": "income",
+      "above": 40000,
+      "yes": {
+        "field": "debt ratio",
+        "above": 0.45,
+        "yes": "Reject",
+        "no": "Approve"
+      },
+      "no": {
+        "field": "guarantor",
+        "yes": "Approve",
+        "no": "Reject"
+      }
+    }
+  },
+  "7.1.2": {
+    "page": 34,
+    "bbox": [
+      123,
+      180,
+      377,
+      350
+    ],
+    "description": "The horizontal axis is p, the proportion of class 1. Entropy (bits), Gini multiplied by 2, and misclassification all reach their maximum at p=0.5 and zero at p=0 and p=1. At the balanced split entropy and scaled Gini both reach 1, while the triangular misclassification curve reaches 0.5."
+  },
+  "7.3.1": {
+    "page": 36,
+    "bbox": [
+      54,
+      46,
+      454,
+      235
+    ],
+    "description": "Left: a linear support vector machine separates two groups with a straight black maximum-margin hyperplane. Parallel dashed lines mark the margin; three circled points are support vectors. Right: the RBF kernel SVM uses a curved nonlinear boundary between two interleaved crescents."
+  },
+  "8.1.1": {
+    "page": 39,
+    "bbox": [
+      120,
+      46,
+      396,
+      186
+    ],
+    "description": "Fully connected feed-forward network: 3 input units, 4 neurons in the first hidden layer, 4 in the second hidden layer and 2 output units. Every unit connects to every unit in the next layer. There are 12 + 16 + 8 = 36 connection weights and 4 + 4 + 2 = 10 biases, giving 46 trainable parameters."
+  },
+  "8.2.1": {
+    "page": 39,
+    "bbox": [
+      118,
+      430,
+      396,
+      611
+    ],
+    "description": "Four activation curves are plotted against z. Sigmoid goes from near zero to near one and equals 0.5 at zero. Tanh goes from near -1 to near 1 and passes through zero. ReLU is zero for negative input and equals z for positive input. Leaky ReLU has a small positive slope for negative inputs and follows ReLU for positive inputs."
+  },
+  "9.1.1": {
+    "page": 43,
+    "bbox": [
+      49,
+      433,
+      463,
+      575
+    ],
+    "description": "Three panels show k-means after 1, 2 and 10 iterations. Black crosses mark the three centroids and coloured points indicate cluster membership. Centroids start poorly positioned, move closer to their groups after round 2 and settle near the centres of the upper, lower-left and lower-right groups by round 10."
+  },
+  "9.3.1": {
+    "page": 45,
+    "bbox": [
+      60,
+      235,
+      460,
+      417
+    ],
+    "description": "Left: PC1 follows the long diagonal direction of the point cloud and PC2 is perpendicular to it. Right: the scree plot is for 8 by 8 handwritten digit images with 64 pixel features. Blue bars show individual explained variance and the orange curve cumulative explained variance. About 20 components retain 90% of the variation at the dotted reference line."
+  }
+}

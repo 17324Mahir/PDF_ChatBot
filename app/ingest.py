@@ -1,0 +1,219 @@
+"""Extract the supplied edition into independently citable units of evidence."""
+
+import argparse
+import hashlib
+import json
+import re
+from bisect import bisect_right
+from collections import Counter
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import pymupdf
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+BOOK = DATA / "Machine_Learning_Essentials.pdf"
+BUILD = ROOT / "build"
+BOOK_SHA256 = "1613bbe44cb0b376edaa5b2c42a1e37170bd87b445a2199b453ab62b4a9d5bbd"
+CAPTION = re.compile(r"^(Figure|Table) ((?:[1-9]|A)\.\d+\.\d+)\. ")
+# Printed fraction bars and superscripts are drawings or positioned glyphs. These
+# four transcriptions were checked against the rendered equations in this edition.
+EQUATIONS = {
+    11: ("Definition 2.2.1", "2.2.1", "P(hypothesis | evidence) = P(evidence | hypothesis) × P(hypothesis) / P(evidence)."),
+    13: ("Definition 2.3.2", "2.3.1", "new weights = old weights − learning rate × gradient."),
+    15: ("For a single feature", "3.1.1", "predicted value = intercept + weight × feature."),
+    20: ("Sigmoid function.", "4.1.1", "sigmoid(z) = 1 / (1 + exp(-z))."),
+}
+
+
+def join_lines(lines):
+    """Unwrap typeset words, retaining the hyphen in recognised compounds."""
+    text = "\n".join(lines)
+    text = re.sub(r"\b(high|low|long|short|gradient|self|least|decision|cross|real|two|mini)-\n", r"\1-", text, flags=re.I)
+    text = re.sub(r"(?<=\w)-\n(?=[a-z])", "", text)
+    text = re.sub(r"–\n(?=\w)", "–", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def line_text(line):
+    return "".join(span["text"] for span in line["spans"]).strip()
+
+
+def block_text(block):
+    return join_lines(line_text(line) for line in block["lines"])
+
+
+def table_rows(blocks, layout, number):
+    # This edition has horizontal rules but no grid of vertical lines. The
+    # committed region map describes geometry; all values come from PDF glyphs.
+    cuts, edges = layout["column_cuts"], layout["row_edges"]
+    cells = [[[] for _ in range(len(cuts) + 1)] for _ in edges[1:]]
+    for block in blocks:
+        for line in block["lines"]:
+            x, y = line["bbox"][:2]
+            if not edges[0] <= y < edges[-1] or line["dir"][0] < 0.9:
+                continue
+            row, col = bisect_right(edges, y) - 1, bisect_right(cuts, x)
+            cells[row][col].append((y, x, line_text(line)))
+
+    def cell_text(fragments):
+        # Justified text can produce several fragments on the same baseline.
+        lines = []
+        pending = []
+        for y, x, text in sorted(fragments):
+            if pending and y - pending[0][0] > 2.5:
+                lines.append(" ".join(t for _, _, t in sorted(pending, key=lambda f: f[1])))
+                pending = []
+            pending.append((y, x, text))
+        if pending:
+            lines.append(" ".join(t for _, _, t in sorted(pending, key=lambda f: f[1])))
+        return join_lines(lines)
+
+    rows = [[cell_text(cell) for cell in row] for row in cells]
+    if number == "5.3.1":
+        # The top heading spans two columns; the left heading is rotated.
+        rows[0] = ["Actual class", *["Predicted " + name.lower() for name in rows[0][1:]]]
+    if number == "1.2.1":
+        rows[0][1] = rows[0][1].replace("m2", "m²")
+    if any(not cell for row in rows[1:] for cell in row):
+        raise ValueError(f"Missing a data cell in Table {number}")
+    return rows
+
+
+def extract(book, output, figures, tables):
+    sections = {}
+    chapters = {}
+    for level, title, page, dest in book.get_toc(simple=False):
+        key = dest.get("nameddest", "")
+        if key.startswith("section."):
+            code = key.removeprefix("section.")
+            sections[code] = f"{code} {title}"
+        elif level == 1:
+            code = key.split(".")[-1]
+            chapters[page] = f"{code} {title}"
+
+    chunks = []
+    seen_assets = set()
+    chapter = section = "Title page"
+    for page_num, page in enumerate(book, 1):
+        blocks = [b for b in page.get_text("dict")["blocks"] if "lines" in b]
+        regions = []
+        entries = []
+        for block in blocks:
+            caption = block_text(block)
+            match = CAPTION.match(caption)
+            if not match:
+                continue
+            kind, number = match.groups()
+            label = f"{kind} {number}"
+            section_name = sections[number.rsplit(".", 1)[0]]
+            chunk = {"id": f"{kind.lower()}-{number}", "page": page_num, "type": kind.lower(),
+                     "section": section_name, "label": label, "caption": caption}
+            if kind == "Figure":
+                record = figures[number]
+                if record["page"] != page_num:
+                    raise ValueError(f"{label} expected on PDF page {record['page']}")
+                rect = pymupdf.Rect(record["bbox"])
+                image = f"figure-{number}.png"
+                page.get_pixmap(matrix=pymupdf.Matrix(2, 2), clip=rect).save(output / "figures" / image)
+                chunk.update(text=caption + " " + record["description"], image=image)
+                if "tree" in record:
+                    chunk["tree"] = record["tree"]
+                regions.append((rect.y0, block["bbox"][3] + 1))
+            else:
+                layout = tables[number]
+                rows = table_rows(blocks, layout, number)
+                chunk.update(rows=rows, text=caption + "\n" + "\n".join(" | ".join(r) for r in rows))
+                regions.append((block["bbox"][1] - 1, layout["row_edges"][-1]))
+            seen_assets.add(label)
+            entries.append(chunk)
+
+        if page_num <= 4:
+            section = ["Title page", "Preface", "Contents", "Contents"][page_num - 1]
+        if page_num in chapters:
+            chapter = section = chapters[page_num]
+        prose = []
+        for block in blocks:
+            y = block["bbox"][1]
+            if y < 38 or y >= 677 or any(top <= y <= bottom for top, bottom in regions):
+                continue
+            text = block_text(block)
+            if page_num <= 4:
+                text = re.sub(r"(?:\.\s*){3,}", " ", text).replace("MachineLearning", "Machine Learning")
+            if text:
+                prose.append(text)
+
+        i = 0
+        while i < len(prose):
+            text = prose[i]
+            i += 1
+            # Bookmark destinations can point to the previous page. Change
+            # section only when we actually encounter the printed heading.
+            code = text.split()[0]
+            if sections.get(code) == text:
+                section = text
+                continue
+            if text in ("Exercises", "Chapter Summary"):
+                section = f"{chapter} — {text}"
+                continue
+            if text in (chapter, chapter.split(" ", 1)[-1], chapter.split(" ", 1)[0], section):
+                continue
+            kind = "text"
+            if text.startswith("Worked Example:"):
+                if i >= len(prose):
+                    raise ValueError(f"Missing worked example on PDF page {page_num}")
+                text += "\n" + prose[i]
+                kind = "formula" if page_num != 44 else "text"
+                i += 1
+            elif page_num in EQUATIONS and text.startswith(EQUATIONS[page_num][0]):
+                _, number, transcription = EQUATIONS[page_num]
+                while i < len(prose) and f"({number})" not in prose[i]:
+                    i += 1
+                if i == len(prose):
+                    raise ValueError(f"Could not locate Equation {number}")
+                i += 1
+                text += f"\nEquation {number}: {transcription}"
+                kind = "formula"
+            entries.append({"id": f"p{page_num}-{i}", "type": kind, "page": page_num,
+                            "section": section, "text": text, "label": ""})
+        chunks.extend(entries)
+    expected = {f"Figure {k}" for k in figures} | {f"Table {k}" for k in tables}
+    if seen_assets != expected or len(seen_assets) != 33:
+        raise ValueError(f"Unexpected table/figure inventory: {sorted(expected ^ seen_assets)}")
+    if {c["page"] for c in chunks} != set(range(1, 49)):
+        raise ValueError("Extraction left a PDF page without searchable evidence")
+    return chunks
+
+
+def build_chunks(pdf_path=BOOK, build_dir=BUILD):
+    """Publish a complete rebuild with the JSON manifest replaced last."""
+    pdf_path, build_dir = Path(pdf_path), Path(build_dir)
+    if hashlib.sha256(pdf_path.read_bytes()).hexdigest() != BOOK_SHA256:
+        raise ValueError("This extractor needs the supplied Machine Learning Essentials PDF, first edition (2026).")
+    figures = json.loads((DATA / "figures.json").read_text(encoding="utf-8"))
+    tables = json.loads((DATA / "table_layout.json").read_text(encoding="utf-8"))
+    build_dir.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=build_dir) as tmp, pymupdf.open(pdf_path) as book:
+        staging = Path(tmp)
+        (staging / "figures").mkdir()
+        chunks = extract(book, staging, figures, tables)
+        (staging / "chunks.json").write_text(json.dumps(chunks, ensure_ascii=False, indent=2), encoding="utf-8")
+        (build_dir / "figures").mkdir(exist_ok=True)
+        for image in (staging / "figures").iterdir():
+            image.replace(build_dir / "figures" / image.name)
+        (staging / "chunks.json").replace(build_dir / "chunks.json")
+    return chunks
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pdf", type=Path, default=BOOK)
+    parser.add_argument("--out", type=Path, default=BUILD)
+    args = parser.parse_args()
+    try:
+        result = build_chunks(args.pdf, args.out)
+    except (OSError, ValueError, RuntimeError) as exc:
+        parser.exit(1, f"Book ingestion failed: {exc}\n")
+    counts = Counter(c["type"] for c in result)
+    print(f"Indexed {len(result)} chunks across 48 PDF pages: {dict(counts)}")

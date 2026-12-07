@@ -1,0 +1,9 @@
+fastapi==0.165.2
+httpx==0.29.0
+numpy==2.5.5
+onnxruntime==1.32.0
+pydantic==2.14.4
+pymupdf==2.2
+python-dotenv==1.2.4
+tokenizers==0.23.3
+uvicorn==0.55.0
