@@ -41,6 +41,7 @@ The GGUF is a separate model download. [Model file](https://huggingface.co/barto
 | Which algorithms are slow to scale to big data? | Look down the “Scales to big data” column. Only k-nearest neighbours and kernel SVM say “slow.” Table A.1.1, PDF p. 47. |
 | Loan tree: income above 40k, debt ratio 0.5. Approve? | Reject. Follow the right branch from the root and the yes branch at the debt node. Figure 7.1.1, PDF p. 33. Change 0.5 to 0.45 and it should approve. |
 | House-price model: 70 m², 5 years old. Price? | 40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars, or $179,500. Section 3.2, PDF p. 16. |
+| What would the house-price model predict for two houses that are both 5 years old, one of 70 m² and one of 90 m²? | For a house-price question, the same age and two areas yield $179,500 and $221,500. Each substitution should be shown. |
 | What DOI does the textbook give for the original dropout paper? | An explicit “I don't know” and an empty sources list. |
 
 ```sh
@@ -73,7 +74,7 @@ The layout maps and figure descriptions apply to this edition. Plot descriptions
 With the API running on port 8000, run the model-backed evaluation below. The runner saves individual answers, citations and request times. A nonzero exit means at least one case missed its criteria.
 
 ```sh
-python -m unittest tests.test_contract
+python -m unittest discover -s tests
 python -m tests.evaluate --output build/evaluation.json
 ```
 

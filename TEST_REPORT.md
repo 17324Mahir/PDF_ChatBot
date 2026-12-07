@@ -31,6 +31,10 @@ A separate Codex review checked all 25 final answers and citations against the q
 | A street address for the third house | “3”, with Table 1.2.1 as the source | The table contains a house ID and numeric features. It has no address column. Matching a quotation could establish that the number appeared somewhere without establishing that it was an address. The answer validator checks the requested field against cited material before returning the answer. |
 | Adam's beta-2 default | A prose refusal plus an optimizer citation | The retrieved paragraph names Adam but gives no beta-2 default. The model emitted both a refusal and evidence. The API now normalizes these unsupported answers to an empty source list. |
 
+## An additional two-house calculation
+
+A separate follow-up asked for both prices when two houses are each five years old and have areas of 70 m² and 90 m². The running API initially returned $220,000 and $240,000 while citing the correct PDF page 16. The single-house calculator passed the two-house request to the language model. The first number matches the book’s worked example for a different house. Each area needs its own substitution into the same fitted model. The correct amounts are $179,500 and $221,500. The updated API applies both substitutions in Python and returned both corrected prices with the page 16 citation. See the [before and after responses](tests/runs/extra-housing.json). This question sits outside the 25-case benchmark above.
+
 ## Questions and results
 
 The citation column below shows what the final service actually returned. Page numbers refer to the PDF viewer.
@@ -87,6 +91,6 @@ The citation column below shows what the final service actually returned. Page n
 
 ## API and browser checks
 
-The independent API checks cover blank questions, an oversized question, a non-string value, model failure, missing index, refusal syntax and concurrent access to the search index. With the index built, `python -m unittest tests.test_contract` runs five test methods. The browser was checked with a rendered table, a decision-tree crop and links back to physical PDF pages.
+The independent API checks cover blank questions, an oversized question, a non-string value, model failure, missing index, refusal syntax and concurrent access to the search index. With the index built, `python -m unittest discover -s tests` runs the five API/retrieval checks and the separate two-house regression test. The browser was checked with a rendered table, a decision-tree crop and links back to physical PDF pages.
 
 To run the end-to-end evaluation against your own model, start the server and run `python -m tests.evaluate --output build/evaluation.json`. Use `--group figure` for figure questions only. Preserve the raw responses when reviewing a result.

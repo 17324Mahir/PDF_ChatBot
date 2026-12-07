@@ -1,0 +1,25 @@
+{
+  "question": "What would the house-price model predict for two houses that are both 5 years old, one of 70 m² and one of 90 m²? Give both prices.",
+  "before": {
+    "answer": "The house-price model would predict a price of 220 thousand dollars for a 70 m² house aged 5 years, and 240 thousand dollars for a 90 m² house aged 5 years.",
+    "sources": [
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "type": "formula",
+        "label": ""
+      }
+    ]
+  },
+  "after": {
+    "answer": "70 m², 5 years old: 40 + (2.1 × 70) + (-1.5 × 5) = 179.5 thousand dollars. The predicted price is $179,500.\n90 m², 5 years old: 40 + (2.1 × 90) + (-1.5 × 5) = 221.5 thousand dollars. The predicted price is $221,500.",
+    "sources": [
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "type": "formula",
+        "label": ""
+      }
+    ]
+  }
+}

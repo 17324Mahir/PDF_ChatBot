@@ -38,11 +38,40 @@ def labelled(label):
     return rf"(?:{label})\s*(?:=|:|is|of|was|at|to|equals)?\s*({NUMBER})(?!\d|\.\d)"
 
 
-def house(question, evidence):
-    if not ("house" in question or "housing" in question):
-        return None
+AREA_UNIT = r"(?:m\s*2|sq\.?\s*m|square\s+met(?:er|re)s?)"
+AGE_UNIT = r"(?:yrs?|years?)"
+
+
+def measurements(question, unit):
+    # A unit may follow every value, or the whole list ("70, 80 and 90 m²").
+    group = rf"({NUMBER}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+){NUMBER})*)"
+    pattern = rf"(?<![\w.]){group}[\s-]*{unit}\b"
+    matches = list(re.finditer(pattern, question))
+    values = [float(n) for match in matches for n in re.findall(NUMBER, match[1])]
+    return values, matches
+
+
+def house_price_request(question):
+    if not re.search(r"\b(?:house|houses|housing|home|homes)\b", question):
+        return False
     intent = re.sub(r"house[ -]price model", "model", question)
-    if not re.search(r"price|predict|worth|how much|estimate|cost|value", intent):
+    return bool(re.search(r"price|predict|worth|how much|estimate|cost|value", intent))
+
+
+def multiple_house_request(question):
+    question = normalize(question)
+    if not house_price_request(question):
+        return False
+    areas, _ = measurements(question, AREA_UNIT)
+    ages, _ = measurements(question, AGE_UNIT)
+    if len(areas) > 1 or len(ages) > 1:
+        return True
+    plural = re.search(r"\b(?:houses|homes|both|each|other house)\b", question)
+    return bool(plural and (areas or ages or "house-price model" in question or "house price model" in question))
+
+
+def house(question, evidence):
+    if not house_price_request(question):
         return None
     if not ("thousands of dollars" in evidence and "on area" in evidence):
         return None
@@ -54,21 +83,44 @@ def house(question, evidence):
     intercept = number(rf"intercept of ({NUMBER})", evidence)
     area_weight = number(rf"weight of ({NUMBER}) on area", evidence)
     age_weight = number(rf"weight of ({NUMBER}) on age", evidence)
-    areas = re.findall(rf"({NUMBER})[\s-]*(?:m\s*2\b|sq\.?\s*m\b|square\s+met(?:er|re)s?)", question)
-    ages = re.findall(rf"({NUMBER})[\s-]*(?:yrs?|years?)\b", question)
-    # Two houses require two results and a single price would be misleading.
-    if len(areas) != 1 or len(ages) != 1 or None in (intercept, area_weight, age_weight):
+    areas, area_spans = measurements(question, AREA_UNIT)
+    ages, age_spans = measurements(question, AGE_UNIT)
+    if not areas or not ages or None in (intercept, area_weight, age_weight):
         return None
-    area, age = map(float, (areas[0], ages[0]))
-    if min(area, age) < 0 or not math.isfinite(area + age):
+    if min(*areas, *ages) < 0 or not all(math.isfinite(n) for n in areas + ages):
         return None
-    thousands = intercept + area_weight * area + age_weight * age
-    dollars = thousands * 1000
-    if not math.isfinite(dollars):
-        return None
-    price = f"${dollars:,.2f}".removesuffix(".00")
-    return (f"{intercept:g} + ({area_weight:g} × {area:g}) + ({age_weight:g} × {age:g}) "
-            f"= {thousands:g} thousand dollars. The predicted price is {price}.")
+    if multiple_house_request(question):
+        # Broadcast one shared measurement. If both lists vary, or any input
+        # is unidentified, we cannot establish the pairs from this construction.
+        if (len(areas) == 1) == (len(ages) == 1):
+            return None
+        # One age attached to "the first" is not a common age. A request
+        # for "both prices" also says nothing about whether their ages match.
+        context = re.sub(r"\b(?:both|all) (?:prices|predictions|values|results)\b|house[ -]price model",
+                         "", question)
+        individual = re.search(r"\b(?:first|second|third|last|former|latter)\b", context)
+        individual = individual or len(re.findall(r"\b(?:house|home)\b", context)) > 1
+        if individual and not re.search(r"\b(?:both|all|each|same|shared|common)\b", context):
+            return None
+        remainder = question
+        for match in sorted(area_spans + age_spans, key=lambda m: m.start(), reverse=True):
+            remainder = remainder[:match.start()] + " " + remainder[match.end():]
+        remainder = re.sub(r"\b\d+\s+(?:houses|homes)\b", "", remainder)
+        if re.search(r"\d|unknown|missing|unspecified|not (?:known|given)|different ages|different areas|respectively", remainder):
+            return None
+    prices = []
+    for i in range(max(len(areas), len(ages))):
+        area = areas[0] if len(areas) == 1 else areas[i]
+        age = ages[0] if len(ages) == 1 else ages[i]
+        thousands = intercept + area_weight * area + age_weight * age
+        dollars = thousands * 1000
+        if not math.isfinite(dollars):
+            return None
+        price = f"${dollars:,.2f}".removesuffix(".00")
+        label = f"{area:g} m², {age:g} years old: " if len(areas) + len(ages) > 2 else ""
+        prices.append(f"{label}{intercept:g} + ({area_weight:g} × {area:g}) + ({age_weight:g} × {age:g}) "
+                      f"= {thousands:g} thousand dollars. The predicted price is {price}.")
+    return "\n".join(prices)
 
 
 def sigmoid(question, evidence):

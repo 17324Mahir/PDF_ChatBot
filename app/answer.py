@@ -6,7 +6,7 @@ import unicodedata
 
 import httpx
 
-from .calculations import arithmetic, calculate
+from .calculations import arithmetic, calculate, multiple_house_request
 from .tables import table_lookup
 from .tree import decide_loan
 
@@ -172,6 +172,10 @@ async def answer_question(question: str, chunks: list[dict]) -> dict:
             answer, chunk = resolved
             return {"answer": answer, "sources": [source(chunk)]}
 
+    if multiple_house_request(question):
+        return {"answer": "I don't know from the supplied inputs. To apply the book's house-price model, "
+                          "ask for one house at a time, or give one shared age or area and list the other values.",
+                "sources": []}
     if scope:
         chunks = [lookup_chunk(chunk) for chunk in chunks]
     excerpts = [
