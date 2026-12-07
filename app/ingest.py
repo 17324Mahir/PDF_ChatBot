@@ -11,6 +11,8 @@ from tempfile import TemporaryDirectory
 
 import pymupdf
 
+from .build_cache import build_lock, file_digest
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 BOOK = DATA / "Machine_Learning_Essentials.pdf"
@@ -115,8 +117,9 @@ def extract(book, output, figures, tables):
                 if record["page"] != page_num:
                     raise ValueError(f"{label} expected on PDF page {record['page']}")
                 rect = pymupdf.Rect(record["bbox"])
-                image = f"figure-{number}.png"
-                page.get_pixmap(matrix=pymupdf.Matrix(2, 2), clip=rect).save(output / "figures" / image)
+                pixels = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), clip=rect).tobytes("png")
+                image = f"figure-{number}-{hashlib.sha256(pixels).hexdigest()[:16]}.png"
+                (output / "figures" / image).write_bytes(pixels)
                 chunk.update(text=caption + " " + record["description"], image=image)
                 if "tree" in record:
                     chunk["tree"] = record["tree"]
@@ -186,23 +189,59 @@ def extract(book, output, figures, tables):
     return chunks
 
 
+def cached_chunks(build_dir, inputs):
+    """A hit requires the original manifest and every crop to still be intact."""
+    try:
+        manifest = json.loads((build_dir / "extraction.json").read_text())
+        if manifest["inputs"] != inputs:
+            return None
+        data = (build_dir / "chunks.json").read_bytes()
+        if hashlib.sha256(data).hexdigest() != manifest["chunks"]:
+            return None
+        chunks = json.loads(data)
+        images = {c["image"] for c in chunks if c["type"] == "figure"}
+        if images != set(manifest["images"]):
+            return None
+        for name in images:
+            if Path(name).name != name or file_digest(build_dir / "figures" / name) != manifest["images"][name]:
+                return None
+        return chunks
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def build_chunks(pdf_path=BOOK, build_dir=BUILD):
-    """Publish a complete rebuild with the JSON manifest replaced last."""
+    """Reuse verified extraction artifacts or publish a new extraction atomically."""
     pdf_path, build_dir = Path(pdf_path), Path(build_dir)
-    if hashlib.sha256(pdf_path.read_bytes()).hexdigest() != BOOK_SHA256:
-        raise ValueError("This extractor needs the supplied Machine Learning Essentials PDF, first edition (2026).")
-    figures = json.loads((DATA / "figures.json").read_text(encoding="utf-8"))
-    tables = json.loads((DATA / "table_layout.json").read_text(encoding="utf-8"))
-    build_dir.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=build_dir) as tmp, pymupdf.open(pdf_path) as book:
-        staging = Path(tmp)
-        (staging / "figures").mkdir()
-        chunks = extract(book, staging, figures, tables)
-        (staging / "chunks.json").write_text(json.dumps(chunks, ensure_ascii=False, indent=2), encoding="utf-8")
-        (build_dir / "figures").mkdir(exist_ok=True)
-        for image in (staging / "figures").iterdir():
-            image.replace(build_dir / "figures" / image.name)
-        (staging / "chunks.json").replace(build_dir / "chunks.json")
+    with build_lock(build_dir):
+        book_hash = file_digest(pdf_path)
+        if book_hash != BOOK_SHA256:
+            raise ValueError("This extractor needs the supplied Machine Learning Essentials PDF, first edition (2026).")
+        figures_data = (DATA / "figures.json").read_bytes()
+        tables_data = (DATA / "table_layout.json").read_bytes()
+        inputs = {"book": book_hash, "figures": hashlib.sha256(figures_data).hexdigest(),
+                  "tables": hashlib.sha256(tables_data).hexdigest(), "extractor": file_digest(Path(__file__)),
+                  "pymupdf": pymupdf.VersionBind}
+        chunks = cached_chunks(build_dir, inputs)
+        if chunks is not None:
+            return chunks
+
+        with TemporaryDirectory(dir=build_dir) as tmp, pymupdf.open(pdf_path) as book:
+            staging = Path(tmp)
+            (staging / "figures").mkdir()
+            chunks = extract(book, staging, json.loads(figures_data), json.loads(tables_data))
+            chunks_path = staging / "chunks.json"
+            chunks_path.write_text(json.dumps(chunks, ensure_ascii=False, indent=2), encoding="utf-8")
+            images = {p.name: file_digest(p) for p in (staging / "figures").iterdir()}
+            manifest = {"inputs": inputs, "chunks": file_digest(chunks_path), "images": images}
+            (staging / "extraction.json").write_text(json.dumps(manifest), encoding="utf-8")
+            (build_dir / "figures").mkdir(exist_ok=True)
+            # Filenames contain a content hash. A live older index still sees its
+            # original crops while the new manifest is being published.
+            for name in images:
+                (staging / "figures" / name).replace(build_dir / "figures" / name)
+            chunks_path.replace(build_dir / "chunks.json")
+            (staging / "extraction.json").replace(build_dir / "extraction.json")
     return chunks
 
 

@@ -1,6 +1,6 @@
 """API contract checks that run without a model download or an API key."""
 from unittest import TestCase
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
 
@@ -27,15 +27,26 @@ class ContractTests(TestCase):
         self.index.find.assert_not_called()
 
     def test_model_failure_has_distinct_status(self):
-        failed = AsyncMock(side_effect=ModelUnavailable("provider failure"))
-        with patch("app.main.answer_question", failed):
+        async def failed(*args):
+            raise ModelUnavailable("provider failure")
+            yield  # async stream whose provider fails before its first answer
+
+        with patch("app.service.stream_answer", failed):
             response = self.client.post("/ask", json={"question": "What is a feature?"})
+            stream = self.client.post("/ask/stream", json={"question": "What is a feature?"})
+            self.assertEqual("error", stream.json()["event"])
         self.assertEqual(503, response.status_code)
 
     def test_model_abstention_keeps_empty_sources(self):
         reply = {"answer": "I don't know.", "sources": []}
-        with patch("app.main.answer_question", AsyncMock(return_value=reply)):
+        async def abstain(*args):
+            yield {"event": "done", **reply}
+
+        with patch("app.service.stream_answer", abstain):
             response = self.client.post("/ask", json={"question": "  What is missing? "})
+            cached = self.client.post("/ask/stream", json={"question": "What is missing?"}).json()
+            self.assertTrue(cached["timing"]["cached"])
+            self.assertEqual([], cached["sources"])
         self.assertEqual(reply, response.json())
         self.index.find.assert_called_once_with("What is missing?")
 

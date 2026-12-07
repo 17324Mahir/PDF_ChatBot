@@ -1,16 +1,20 @@
 """FastAPI entry point and optional evidence viewer."""
-from contextlib import asynccontextmanager
+from contextlib import aclosing, asynccontextmanager
+import json
+import logging
+from uuid import uuid4
 from pathlib import Path
 from typing import Annotated, Literal
 
+import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
-from starlette.concurrency import run_in_threadpool
 
-from .answer import ModelUnavailable, answer_question
+from .answer import ModelUnavailable
+from .service import AnswerService
 from .search import BUILD, ROOT, Search
 
 load_dotenv(ROOT / ".env")
@@ -42,13 +46,20 @@ async def lifespan(server):
         server.state.index_error = None
     except Exception as exc:
         # Keep the API reachable so an operator can distinguish setup from a bad question.
-        import logging
         logging.getLogger("uvicorn.error").error("Could not load the book index: %s", exc)
         server.state.book = None
         server.state.index_error = "Book index unavailable. Run python -m app.ingest and python -m app.search, then restart."
-    yield
-    if server.state.book is not None:
-        server.state.book.close()
+    index = server.state.book
+    server.state.book_revision = uuid4().hex
+    async with httpx.AsyncClient(timeout=120) as client:
+        service = AnswerService(index, client) if index is not None else None
+        server.state.answers = service
+        try:
+            yield
+        finally:
+            if service is not None:
+                await service.close()
+                index.close()
 
 
 app = FastAPI(title="Machine Learning Essentials", lifespan=lifespan)
@@ -71,13 +82,48 @@ def health():
     return {"status": "ready", "chunks": len(book().chunks)}
 
 
+MODEL_ERROR = "Answer model unavailable. Check its URL, model name and API key."
+
+
+def answer_service():
+    if app.state.answers is None:
+        raise HTTPException(503, app.state.index_error)
+    return app.state.answers
+
+
 @app.post("/ask", response_model=Answer)
-async def ask(request: Ask):
-    chunks = await run_in_threadpool(book().find, request.question)
+async def ask(request: Ask, response: Response):
     try:
-        return await answer_question(request.question, chunks)
+        async with aclosing(answer_service().events(request.question)) as events:
+            async for event in events:
+                if event["event"] == "done":
+                    timing = event["timing"]
+                    response.headers["Server-Timing"] = (
+                        f"retrieval;dur={timing['retrieval_ms']:.2f}, generation;dur={timing['generation_ms']:.2f}"
+                    )
+                    return {"answer": event["answer"], "sources": event["sources"]}
     except ModelUnavailable as exc:
-        raise HTTPException(503, "Answer model unavailable. Check its URL, model name and API key.") from exc
+        raise HTTPException(503, MODEL_ERROR) from exc
+
+
+@app.post("/ask/stream", response_class=StreamingResponse)
+async def ask_stream(request: Ask):
+    service = answer_service()
+
+    async def lines():
+        try:
+            async with aclosing(service.events(request.question)) as events:
+                async for event in events:
+                    yield json.dumps(event, ensure_ascii=False) + "\n"
+        except ModelUnavailable:
+            yield json.dumps({"event": "error", "message": MODEL_ERROR}) + "\n"
+        except Exception:
+            logging.getLogger("uvicorn.error").exception("Could not finish the answer stream")
+            yield json.dumps({"event": "error", "message": "The server could not finish the answer."}) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no",
+                                      "X-Book-Revision": app.state.book_revision})
 
 
 @app.get("/evidence")
@@ -93,9 +139,10 @@ def evidence(section: str, page: Annotated[int, Query(ge=1, le=48)], type: Kind,
 @app.get("/figures/{name}", include_in_schema=False)
 def figure(name: str):
     # Only serve crops explicitly present in the indexed book.
-    if name not in {c.get("image") for c in book().chunks} or Path(name).name != name:
+    filename = book().figure_files.get(name)
+    if filename is None or Path(name).name != name:
         raise HTTPException(404, "Figure not found")
-    path = BUILD / "figures" / name
+    path = BUILD / "figures" / filename
     if not path.is_file():
         raise HTTPException(503, "Figure crop missing. Rebuild the book.")
     return FileResponse(path)

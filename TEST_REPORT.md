@@ -1,5 +1,7 @@
 # Test report
 
+The [performance evaluation](PERFORMANCE.md) covers the streaming and caching release. In addition to the measured streaming test, the original evaluator was rerun against the live JSON `POST /ask` endpoint. Both returned 24/25 on the same frozen questions. All tables, figures, calculations and unsupported questions passed. The original functional-build results are retained below.
+
 The same 25 questions were sent over HTTP to the running FastAPI service. The final run passed **23/25** automated answer-and-citation checks. The first run passed **18/25**. See the [original responses](tests/runs/baseline.json) and [final responses and grading details](tests/runs/final.json).
 
 ## Setup and scoring

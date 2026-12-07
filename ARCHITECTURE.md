@@ -18,16 +18,16 @@ flowchart TD
 
 The printed chapter pagination starts after the front matter. The extractor uses a one-based PDF index and changes section at the heading on the actual page. Floating tables and figures follow the section encoded in their label. A section may start or end partway down a page. Each reference carries a specific page even when surrounding prose continues over the page boundary.
 
-Each chunk has an ID, text, section, PDF page, type and label. Tables add rows and a caption. Figures add a crop filename, a caption and searchable descriptions of branches, axes, panel labels or plotted quantities. Formulas use an empty API label. MiniLM vectors are mean-pooled over non-padding tokens and normalized. A dense scan over 367 vectors fits comfortably in memory. Both sides of retrieval use the same snapshot of the index.
+Each chunk has an ID, text, section, PDF page, type and label. Tables add rows and a caption. Figures add a crop filename, a caption and searchable descriptions of branches, axes, panel labels or plotted quantities. Formulas use an empty API label. MiniLM vectors are mean-pooled over non-padding tokens and normalized. A dense scan over 367 vectors fits comfortably in memory. Each service process loads one immutable snapshot of the index. Build-time checks compare the PDF, layout maps, extractor and generated files. A matching build reuses the chunk manifest, rendered crops and vector store. If chunk metadata changes while its indexed text stays the same, that passage's vector can be copied into the rebuilt index. Builds publish atomically and serialize file updates. Figure URLs retain the correct crop for their snapshot.
 
 ## From a question to an answer
 
-1. FastAPI validates a nonblank question of up to 2,000 characters.
-2. Search combines cosine similarity with keyword rank and an exact-reference boost. Exercise prompts rank below explanatory passages unless the question asks about an exercise. The six highest-ranked chunks carry their original source records. When a question explicitly asks about a table or figure, the answer layer keeps the matching object type or label among those results and repeats table headers beside their cells.
-3. Python can project matching table rows, read boolean comparisons, walk the loan tree, or substitute operands into recognized textbook formulas. These paths require the relevant retrieved evidence.
-4. For other questions the chat model receives the question and the six excerpts. It proposes a short answer, excerpt IDs and a supporting quotation. For additional arithmetic it can supply a bounded expression. Python checks the allowed operations and operands and calculates the result.
-5. The answer layer verifies referenced IDs and normalized quotations. It returns the source metadata stored in the index. Missing support produces an explicit abstention with an empty sources array. A connection or provider failure has a distinct HTTP error.
-6. The browser uses the cited metadata to request the relevant table, crop, or passages on the cited page. Each source also opens the original PDF at that page.
+1. FastAPI accepts the same question on the buffered JSON and NDJSON streaming routes. It trims whitespace and enforces the 2,000-character limit.
+2. A process-local cache returns completed answers to identical questions. Concurrent callers share one computation and can join after it starts. A disconnected final subscriber cancels outstanding model work. Failures and partial streams stay out of the cache.
+3. Search checks the exact reference map or a cached ranking. A first-time general question uses MiniLM and SQLite FTS5. Scoring uses precomputed type and section masks for the immutable index. Exercise prompts rank below explanations unless the request asks for an exercise.
+4. Python first tries a structured table lookup, a decision-tree traversal, a supported calculation or a direct glossary entry. Each path needs evidence from the retrieved document. For a model-backed answer, the context is narrower for simple lookups. Comparisons and multi-part reasoning can use the full retrieval budget.
+5. A shared HTTP client reads the model's stream. The service emits answer parts only when their evidence checks complete. Proposed arithmetic waits for Python operand validation and evaluation. The JSON route collects the same answer. A mid-stream provider failure sends an error, and the browser discards the incomplete answer.
+6. The browser can display a cited page link and start loading its preview while more of the answer is being generated. It reuses evidence it has already fetched. The final response remains the source of truth for chat history.
 
 ## Code map
 
@@ -35,7 +35,7 @@ Each chunk has an ID, text, section, PDF page, type and label. Tables add rows a
 | --- | --- |
 | `app/ingest.py`, `data/` | PDF extraction, layout and visual transcriptions |
 | `app/search.py` | Encoder download, persistent index, hybrid retrieval |
-| `app/answer.py`, `app/calculations.py` | Model interaction, evidence checks and arithmetic |
+| `app/service.py`, `app/answer.py`, `app/claims.py`, `app/calculations.py` | Shared requests, model interaction, incremental evidence checks and arithmetic |
 | `app/tables.py`, `app/tree.py` | Structured reasoning over retrieved cells and branches |
 | `app/main.py`, `app/static/` | API contract, health, source previews and web interface |
 | `tests/` | Reference questions, HTTP evaluation, contract and concurrency checks |

@@ -14,6 +14,8 @@ During development, the local model responded “Approve” for income above 40k
 
 Codex also made an extraction mistake of its own. Its initial crop of the workflow diagram clipped the right edges of two boxes. Reviewing the rendered Figure 1.5.1 against page 8 exposed the clipped boundaries. Codex widened the crop and reopened it to verify both boxes and arrows fit.
 
-## A suggestion Mahir rejected
+## A design decision Mahir changed
 
-Mahir asked to try the working project before recording a personal design decision. He has not yet reported a suggestion he rejected or his reason. This entry is intentionally open for his own review. The mistakes above were found in AI-assisted development and are attributed accordingly.
+Codex’s first web interface waited for the complete model response before displaying an answer. After the functional build, Mahir asked for an evidence-supported answer to start appearing during generation. He also asked to measure retrieval, first visible text, generation time and total latency against the original 25 questions. His reason was that an accurate answer could still take too long to appear.
+
+Mahir prioritized streaming, caching and context size before switching models. Codex implemented and benchmarked that request with the same model, keeping citations, the evidence viewer, Python calculations and explicit refusals. The performance requirements were Mahir’s design input. The implementation, instrumentation and measurements were produced by Codex.

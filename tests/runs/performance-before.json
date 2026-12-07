@@ -1,0 +1,1622 @@
+{
+  "started_utc": "2026-12-07T13:47:55+00:00",
+  "revision": "d826361",
+  "mode": "buffered",
+  "model": "qwen2.5:3b",
+  "questions_sha256": "7c909d1b784c04c2f17f3db291729ece4ae2cbf029f2577239fc01e72383943f",
+  "grader_sha256": "58d821b5a97f94a2db0e3454b760ebac6eba6c62134bdc997ce51d5c1b9d48bb",
+  "method": "Fresh app and query caches; prebuilt book index and already-loaded local model. Two sequential sweeps in frozen order. Single persistent HTTP client; no competing benchmark calls. Visible latency ends at first nonblank answer delta or complete validated buffered answer. Retrieval and answer-stage totals include fast Python work. Provider metrics include only calls sent. Missing provider TTFT means the provider response was buffered or no model was called. p95 uses nearest rank. Factual means text/table/plot lookups; complex means calculations and loan-tree decisions.",
+  "status": "completed",
+  "passes": {
+    "first": {
+      "cases": [
+        {
+          "id": "text-01",
+          "group": "text",
+          "tier": "factual",
+          "passed": false,
+          "issues": [
+            "missing answer criterion: \\btrain(?:ing)?(?: set| data| subset| portion| split| examples)? (?:only|alone)|\\bonly (?:on |the |using |with )*(?:the )?train|fit.{0,55}(?:on|using) (?:the )?train"
+          ],
+          "response": {
+            "answer": "Standardising the full dataset before making the train/test split is a mistake because it can lead to data leakage, as defined in Definition 5.1.2 from the textbook. This practice allows information from the evaluation data to influence the scaling of features, which violates the principle of keeping the test set untouched until all modelling decisions have been made.",
+            "sources": [
+              {
+                "section": "5.1 Splitting the Data",
+                "page": 24,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 8743.294,
+          "first_visible_ms": 8743.291,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 16.631,
+          "generation_ms": 8682.596,
+          "provider_calls": 1,
+          "prompt_characters": 3417,
+          "provider_request_ms": 8661.189,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 5329.476,
+          "cached": null
+        },
+        {
+          "id": "text-02",
+          "group": "text",
+          "tier": "factual",
+          "passed": false,
+          "issues": [
+            "missing answer criterion: non.?zero|(?:prevent|avoid|instead of|rather than|not|no longer).{0,60}zero|positive probability"
+          ],
+          "response": {
+            "answer": "Laplace (add-one) smoothing adds a small imaginary count to every feature value in every class before probabilities are calculated, which prevents a value never seen with a class in training from receiving a probability of exactly zero, thus preventing that class from being vetoed outright.",
+            "sources": [
+              {
+                "section": "6 Nearest Neighbours and Naïve Bayes — Chapter Summary",
+                "page": 32,
+                "type": "text",
+                "label": ""
+              },
+              {
+                "section": "6.2 Naïve Bayes",
+                "page": 31,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 6306.945,
+          "first_visible_ms": 6306.941,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 194.866,
+          "generation_ms": 6064.786,
+          "provider_calls": 1,
+          "prompt_characters": 3019,
+          "provider_request_ms": 5970.964,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 4806.156,
+          "cached": null
+        },
+        {
+          "id": "text-03",
+          "group": "text",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "During training, a fraction of the units are randomly switched off, while all units are used when making predictions.",
+            "sources": [
+              {
+                "section": "8.4 Training Networks Well",
+                "page": 41,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 2639.168,
+          "first_visible_ms": 2639.167,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 55.157,
+          "generation_ms": 2579.436,
+          "provider_calls": 1,
+          "prompt_characters": 3897,
+          "provider_request_ms": 2556.682,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 2282.074,
+          "cached": null
+        },
+        {
+          "id": "text-04",
+          "group": "text",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "The prior probability of a class is how common it is before any features are examined, while the posterior probability is the updated probability of the class after the features of a specific example have been taken into account.",
+            "sources": [
+              {
+                "section": "6.2 Naïve Bayes",
+                "page": 31,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 3550.387,
+          "first_visible_ms": 3550.385,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 10.371,
+          "generation_ms": 3536.102,
+          "provider_calls": 1,
+          "prompt_characters": 3977,
+          "provider_request_ms": 3525.353,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 3226.917,
+          "cached": null
+        },
+        {
+          "id": "text-05",
+          "group": "text",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Nested cross-validation uses the inner loop to tune hyperparameters and the outer loop to estimate final performance, preventing optimistic bias.",
+            "sources": [
+              {
+                "section": "5.2 Cross-Validation",
+                "page": 25,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 2696.568,
+          "first_visible_ms": 2696.565,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 14.736,
+          "generation_ms": 2679.342,
+          "provider_calls": 1,
+          "prompt_characters": 3440,
+          "provider_request_ms": 2668.069,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 2396.962,
+          "cached": null
+        },
+        {
+          "id": "table-01",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "The table lists k-nearest neighbours and Kernel SVM with “slow” under “Scales to big data”.",
+            "sources": [
+              {
+                "section": "A.1 Algorithm Selection Guide",
+                "page": 47,
+                "type": "table",
+                "label": "Table A.1.1"
+              }
+            ]
+          },
+          "total_ms": 14.646,
+          "first_visible_ms": 14.645,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 11.848,
+          "generation_ms": 0.82,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "table-02",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "For “Sets weights exactly to zero”, the table gives Ordinary least squares = no, Ridge = no, Lasso = yes.",
+            "sources": [
+              {
+                "section": "3.5 Regularisation",
+                "page": 18,
+                "type": "table",
+                "label": "Table 3.5.1"
+              }
+            ]
+          },
+          "total_ms": 6.284,
+          "first_visible_ms": 6.283,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 4.786,
+          "generation_ms": 0.344,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "table-03",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Bagging / random forest: variance, Gradient boosting: bias",
+            "sources": [
+              {
+                "section": "7.2 Ensemble Methods",
+                "page": 35,
+                "type": "table",
+                "label": "Table 7.2.1"
+              }
+            ]
+          },
+          "total_ms": 1694.235,
+          "first_visible_ms": 1694.232,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 3.756,
+          "generation_ms": 1688.996,
+          "provider_calls": 1,
+          "prompt_characters": 3887,
+          "provider_request_ms": 1677.98,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1331.723,
+          "cached": null
+        },
+        {
+          "id": "table-04",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "One stochastic gradient descent (SGD) step uses one example of training data.",
+            "sources": [
+              {
+                "section": "2.3 Optimisation",
+                "page": 13,
+                "type": "table",
+                "label": "Table 2.3.1"
+              }
+            ]
+          },
+          "total_ms": 2849.987,
+          "first_visible_ms": 2849.968,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 12.301,
+          "generation_ms": 2814.56,
+          "provider_calls": 1,
+          "prompt_characters": 2510,
+          "provider_request_ms": 2802.389,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1941.499,
+          "cached": null
+        },
+        {
+          "id": "table-05",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Generative models handle missing feature values naturally, while discriminative models need the missing values to be filled in first.",
+            "sources": [
+              {
+                "section": "4.4 Generative and Discriminative Approaches",
+                "page": 22,
+                "type": "table",
+                "label": "Table 4.4.1"
+              }
+            ]
+          },
+          "total_ms": 2046.56,
+          "first_visible_ms": 2046.559,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 89.065,
+          "generation_ms": 1952.366,
+          "provider_calls": 1,
+          "prompt_characters": 3107,
+          "provider_request_ms": 1915.211,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1668.373,
+          "cached": null
+        },
+        {
+          "id": "figure-01",
+          "group": "figure",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Reject. Income above 40000? yes. Debt ratio above 0.45? yes.",
+            "sources": [
+              {
+                "section": "7.1 Decision Trees",
+                "page": 33,
+                "type": "figure",
+                "label": "Figure 7.1.1"
+              }
+            ]
+          },
+          "total_ms": 17.971,
+          "first_visible_ms": 17.97,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 13.004,
+          "generation_ms": 0.717,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "figure-02",
+          "group": "figure",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Approve. Income above 40000? yes. Debt ratio above 0.45? no.",
+            "sources": [
+              {
+                "section": "7.1 Decision Trees",
+                "page": 33,
+                "type": "figure",
+                "label": "Figure 7.1.1"
+              }
+            ]
+          },
+          "total_ms": 9.534,
+          "first_visible_ms": 9.532,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 7.924,
+          "generation_ms": 0.072,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "figure-03",
+          "group": "figure",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "The k-nearest neighbors (k-NN) classifier has the larger AUC and achieves an AUC of 0.95.",
+            "sources": [
+              {
+                "section": "5.3 Measuring Classification Performance",
+                "page": 27,
+                "type": "figure",
+                "label": "Figure 5.3.1"
+              }
+            ]
+          },
+          "total_ms": 3491.952,
+          "first_visible_ms": 3491.95,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 6.236,
+          "generation_ms": 3483.257,
+          "provider_calls": 1,
+          "prompt_characters": 2232,
+          "provider_request_ms": 3470.417,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 2592.26,
+          "cached": null
+        },
+        {
+          "id": "figure-04",
+          "group": "figure",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "eta = 0.6",
+            "sources": [
+              {
+                "section": "2.3 Optimisation",
+                "page": 13,
+                "type": "figure",
+                "label": "Figure 2.3.1"
+              }
+            ]
+          },
+          "total_ms": 2117.154,
+          "first_visible_ms": 2117.153,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 18.503,
+          "generation_ms": 2096.351,
+          "provider_calls": 1,
+          "prompt_characters": 2783,
+          "provider_request_ms": 2082.539,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1187.369,
+          "cached": null
+        },
+        {
+          "id": "figure-05",
+          "group": "figure",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "The fully connected network diagram shows two hidden layers with four units each.",
+            "sources": [
+              {
+                "section": "8.1 From Neurons to Networks",
+                "page": 39,
+                "type": "figure",
+                "label": "Figure 8.1.1"
+              }
+            ]
+          },
+          "total_ms": 4936.407,
+          "first_visible_ms": 4936.404,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 11.413,
+          "generation_ms": 4922.706,
+          "provider_calls": 1,
+          "prompt_characters": 2371,
+          "provider_request_ms": 4909.085,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 3875.174,
+          "cached": null
+        },
+        {
+          "id": "calc-01",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "40 + (2.1 × 70) + (-1.5 × 5) = 179.5 thousand dollars. The predicted price is $179,500.",
+            "sources": [
+              {
+                "section": "3.2 Fitting by Least Squares",
+                "page": 16,
+                "type": "formula",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 22.388,
+          "first_visible_ms": 22.387,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 18.625,
+          "generation_ms": 1.107,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "calc-02",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "New weight = old weight − learning rate × gradient = 3 − (0.2 × -4) = 3.8.",
+            "sources": [
+              {
+                "section": "2.3 Optimisation",
+                "page": 13,
+                "type": "formula",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 10.425,
+          "first_visible_ms": 10.424,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 8.795,
+          "generation_ms": 0.523,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "calc-03",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "σ(2) = 1 / (1 + exp(−(2))) ≈ 0.880797.",
+            "sources": [
+              {
+                "section": "4.1 Logistic Regression",
+                "page": 20,
+                "type": "formula",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 7.199,
+          "first_visible_ms": 7.198,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 6.008,
+          "generation_ms": 0.286,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "calc-04",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Precision = TP / (TP + FP) = 9/12 = 75.00%.",
+            "sources": [
+              {
+                "section": "5.3 Measuring Classification Performance",
+                "page": 26,
+                "type": "table",
+                "label": "Table 5.3.2"
+              }
+            ]
+          },
+          "total_ms": 8.197,
+          "first_visible_ms": 8.197,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 6.589,
+          "generation_ms": 0.831,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "calc-05",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "P(disease | positive) = (0.02 × 0.9) / [(0.02 × 0.9) + ((1 − 0.02) × 0.1)] = 0.018 / 0.116 ≈ 15.52%.",
+            "sources": [
+              {
+                "section": "2.2 Probability and Uncertainty",
+                "page": 11,
+                "type": "formula",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 12.247,
+          "first_visible_ms": 12.246,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 10.657,
+          "generation_ms": 0.786,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "absent-01",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 3078.091,
+          "first_visible_ms": 3078.084,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 6.379,
+          "generation_ms": 3064.189,
+          "provider_calls": 1,
+          "prompt_characters": 3950,
+          "provider_request_ms": 3052.273,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 2741.552,
+          "cached": null
+        },
+        {
+          "id": "absent-02",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 559.127,
+          "first_visible_ms": 559.125,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 21.421,
+          "generation_ms": 533.701,
+          "provider_calls": 1,
+          "prompt_characters": 3191,
+          "provider_request_ms": 518.745,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 265.045,
+          "cached": null
+        },
+        {
+          "id": "absent-03",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 506.584,
+          "first_visible_ms": 506.582,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 16.437,
+          "generation_ms": 488.013,
+          "provider_calls": 1,
+          "prompt_characters": 3242,
+          "provider_request_ms": 475.207,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 263.625,
+          "cached": null
+        },
+        {
+          "id": "absent-04",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 1455.55,
+          "first_visible_ms": 1455.549,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 13.281,
+          "generation_ms": 1440.54,
+          "provider_calls": 1,
+          "prompt_characters": 3861,
+          "provider_request_ms": 1427.784,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1101.122,
+          "cached": null
+        },
+        {
+          "id": "absent-05",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 389.822,
+          "first_visible_ms": 389.821,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 11.058,
+          "generation_ms": 377.459,
+          "provider_calls": 1,
+          "prompt_characters": 2806,
+          "provider_request_ms": 367.305,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 243.92,
+          "cached": null
+        }
+      ],
+      "summary": {
+        "passed": 23,
+        "total": 25,
+        "provider_calls": 16,
+        "prompt_characters": 51690,
+        "provider_requests_with_early_visible_answer": 0,
+        "metrics": {
+          "total_ms": {
+            "n": 25,
+            "mean": 1886.829,
+            "median": 1455.55,
+            "p95": 6306.945
+          },
+          "first_visible_ms": {
+            "n": 25,
+            "mean": 1886.826,
+            "median": 1455.549,
+            "p95": 6306.941
+          },
+          "retrieval_ms": {
+            "n": 25,
+            "mean": 23.594,
+            "median": 11.848,
+            "p95": 89.065
+          },
+          "generation_ms": {
+            "n": 25,
+            "mean": 1856.395,
+            "median": 1440.54,
+            "p95": 6064.786
+          },
+          "model_decode_ms": {
+            "n": 16,
+            "mean": 2203.328,
+            "median": 2111.787,
+            "p95": 5329.476
+          },
+          "provider_first_content_ms": null,
+          "provider_request_ms": {
+            "n": 16,
+            "mean": 2880.075,
+            "median": 2612.376,
+            "p95": 8661.189
+          }
+        },
+        "tiers": {
+          "calculation_or_tree": {
+            "n": 7,
+            "mean": 12.566,
+            "median": 10.425,
+            "p95": 22.388
+          },
+          "factual": {
+            "n": 13,
+            "mean": 3161.045,
+            "median": 2696.568,
+            "p95": 8743.294
+          },
+          "outside_book": {
+            "n": 5,
+            "mean": 1197.835,
+            "median": 559.127,
+            "p95": 3078.091
+          }
+        },
+        "within_targets": {
+          "first_visible_under_1500ms": 13,
+          "retrieval_under_500ms": 25,
+          "factual_within_4000ms": 10,
+          "calculation_or_tree_within_8000ms": 7
+        }
+      }
+    },
+    "repeat": {
+      "cases": [
+        {
+          "id": "text-01",
+          "group": "text",
+          "tier": "factual",
+          "passed": false,
+          "issues": [
+            "missing answer criterion: \\btrain(?:ing)?(?: set| data| subset| portion| split| examples)? (?:only|alone)|\\bonly (?:on |the |using |with )*(?:the )?train|fit.{0,55}(?:on|using) (?:the )?train"
+          ],
+          "response": {
+            "answer": "Standardising the full dataset before making the train/test split is a mistake because it can lead to data leakage, as defined in Definition 5.1.2 from the textbook. This practice allows information from the evaluation data to influence the scaling of features, which violates the principle of keeping the test set untouched until all modelling decisions have been made.",
+            "sources": [
+              {
+                "section": "5.1 Splitting the Data",
+                "page": 24,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 4187.592,
+          "first_visible_ms": 4187.587,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 6.768,
+          "generation_ms": 4177.949,
+          "provider_calls": 1,
+          "prompt_characters": 3417,
+          "provider_request_ms": 4166.821,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 3931.264,
+          "cached": null
+        },
+        {
+          "id": "text-02",
+          "group": "text",
+          "tier": "factual",
+          "passed": false,
+          "issues": [
+            "missing answer criterion: non.?zero|(?:prevent|avoid|instead of|rather than|not|no longer).{0,60}zero|positive probability"
+          ],
+          "response": {
+            "answer": "Laplace (add-one) smoothing adds a small imaginary count to every feature value in every class before probabilities are calculated, which prevents a value never seen with a class in training from receiving a probability of exactly zero, thus preventing that class from being vetoed outright.",
+            "sources": [
+              {
+                "section": "6 Nearest Neighbours and Naïve Bayes — Chapter Summary",
+                "page": 32,
+                "type": "text",
+                "label": ""
+              },
+              {
+                "section": "6.2 Naïve Bayes",
+                "page": 31,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 5354.27,
+          "first_visible_ms": 5354.265,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 8.373,
+          "generation_ms": 5324.405,
+          "provider_calls": 1,
+          "prompt_characters": 3019,
+          "provider_request_ms": 5309.35,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 5031.3,
+          "cached": null
+        },
+        {
+          "id": "text-03",
+          "group": "text",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "During training, a fraction of the units are randomly switched off, while all units are used when making predictions.",
+            "sources": [
+              {
+                "section": "8.4 Training Networks Well",
+                "page": 41,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 3090.82,
+          "first_visible_ms": 3090.817,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 131.243,
+          "generation_ms": 2944.496,
+          "provider_calls": 1,
+          "prompt_characters": 3897,
+          "provider_request_ms": 2913.758,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 2516.885,
+          "cached": null
+        },
+        {
+          "id": "text-04",
+          "group": "text",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "The prior probability of a class is how common it is before any features are examined, while the posterior probability is the updated probability of the class after the features of a specific example have been taken into account.",
+            "sources": [
+              {
+                "section": "6.2 Naïve Bayes",
+                "page": 31,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 4121.604,
+          "first_visible_ms": 4121.597,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 52.785,
+          "generation_ms": 4057.872,
+          "provider_calls": 1,
+          "prompt_characters": 3977,
+          "provider_request_ms": 4022.973,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 3775.986,
+          "cached": null
+        },
+        {
+          "id": "text-05",
+          "group": "text",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Nested cross-validation uses the inner loop to tune hyperparameters and the outer loop to estimate final performance, preventing optimistic bias.",
+            "sources": [
+              {
+                "section": "5.2 Cross-Validation",
+                "page": 25,
+                "type": "text",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 3173.6,
+          "first_visible_ms": 3173.598,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 151.691,
+          "generation_ms": 3010.278,
+          "provider_calls": 1,
+          "prompt_characters": 3440,
+          "provider_request_ms": 2959.115,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 2565.911,
+          "cached": null
+        },
+        {
+          "id": "table-01",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "The table lists k-nearest neighbours and Kernel SVM with “slow” under “Scales to big data”.",
+            "sources": [
+              {
+                "section": "A.1 Algorithm Selection Guide",
+                "page": 47,
+                "type": "table",
+                "label": "Table A.1.1"
+              }
+            ]
+          },
+          "total_ms": 56.324,
+          "first_visible_ms": 56.322,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 52.833,
+          "generation_ms": 0.317,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "table-02",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "For “Sets weights exactly to zero”, the table gives Ordinary least squares = no, Ridge = no, Lasso = yes.",
+            "sources": [
+              {
+                "section": "3.5 Regularisation",
+                "page": 18,
+                "type": "table",
+                "label": "Table 3.5.1"
+              }
+            ]
+          },
+          "total_ms": 9.341,
+          "first_visible_ms": 9.34,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 7.407,
+          "generation_ms": 0.691,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "table-03",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Bagging / random forest: variance, Gradient boosting: bias",
+            "sources": [
+              {
+                "section": "7.2 Ensemble Methods",
+                "page": 35,
+                "type": "table",
+                "label": "Table 7.2.1"
+              }
+            ]
+          },
+          "total_ms": 1563.398,
+          "first_visible_ms": 1563.397,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 6.175,
+          "generation_ms": 1555.83,
+          "provider_calls": 1,
+          "prompt_characters": 3887,
+          "provider_request_ms": 1533.704,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1276.116,
+          "cached": null
+        },
+        {
+          "id": "table-04",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "One stochastic gradient descent (SGD) step uses one example of training data.",
+            "sources": [
+              {
+                "section": "2.3 Optimisation",
+                "page": 13,
+                "type": "table",
+                "label": "Table 2.3.1"
+              }
+            ]
+          },
+          "total_ms": 2407.483,
+          "first_visible_ms": 2407.479,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 8.721,
+          "generation_ms": 2396.731,
+          "provider_calls": 1,
+          "prompt_characters": 2510,
+          "provider_request_ms": 2384.823,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1629.997,
+          "cached": null
+        },
+        {
+          "id": "table-05",
+          "group": "table",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Generative models handle missing feature values naturally, while discriminative models need the missing values to be filled in first.",
+            "sources": [
+              {
+                "section": "4.4 Generative and Discriminative Approaches",
+                "page": 22,
+                "type": "table",
+                "label": "Table 4.4.1"
+              }
+            ]
+          },
+          "total_ms": 1814.644,
+          "first_visible_ms": 1814.643,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 16.38,
+          "generation_ms": 1796.173,
+          "provider_calls": 1,
+          "prompt_characters": 3107,
+          "provider_request_ms": 1779.291,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1572.021,
+          "cached": null
+        },
+        {
+          "id": "figure-01",
+          "group": "figure",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Reject. Income above 40000? yes. Debt ratio above 0.45? yes.",
+            "sources": [
+              {
+                "section": "7.1 Decision Trees",
+                "page": 33,
+                "type": "figure",
+                "label": "Figure 7.1.1"
+              }
+            ]
+          },
+          "total_ms": 10.229,
+          "first_visible_ms": 10.227,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 8.846,
+          "generation_ms": 0.072,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "figure-02",
+          "group": "figure",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Approve. Income above 40000? yes. Debt ratio above 0.45? no.",
+            "sources": [
+              {
+                "section": "7.1 Decision Trees",
+                "page": 33,
+                "type": "figure",
+                "label": "Figure 7.1.1"
+              }
+            ]
+          },
+          "total_ms": 8.11,
+          "first_visible_ms": 8.109,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 6.841,
+          "generation_ms": 0.049,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "figure-03",
+          "group": "figure",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "The k-nearest neighbors (k-NN) classifier has the larger AUC and achieves an AUC of 0.95.",
+            "sources": [
+              {
+                "section": "5.3 Measuring Classification Performance",
+                "page": 27,
+                "type": "figure",
+                "label": "Figure 5.3.1"
+              }
+            ]
+          },
+          "total_ms": 2663.074,
+          "first_visible_ms": 2663.07,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 5.904,
+          "generation_ms": 2654.253,
+          "provider_calls": 1,
+          "prompt_characters": 2232,
+          "provider_request_ms": 2641.697,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 2483.605,
+          "cached": null
+        },
+        {
+          "id": "figure-04",
+          "group": "figure",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "eta = 0.6",
+            "sources": [
+              {
+                "section": "2.3 Optimisation",
+                "page": 13,
+                "type": "figure",
+                "label": "Figure 2.3.1"
+              }
+            ]
+          },
+          "total_ms": 2205.708,
+          "first_visible_ms": 2205.705,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 16.804,
+          "generation_ms": 2186.271,
+          "provider_calls": 1,
+          "prompt_characters": 2783,
+          "provider_request_ms": 2169.674,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1247.139,
+          "cached": null
+        },
+        {
+          "id": "figure-05",
+          "group": "figure",
+          "tier": "factual",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "The fully connected network diagram shows two hidden layers with four units each.",
+            "sources": [
+              {
+                "section": "8.1 From Neurons to Networks",
+                "page": 39,
+                "type": "figure",
+                "label": "Figure 8.1.1"
+              }
+            ]
+          },
+          "total_ms": 4462.66,
+          "first_visible_ms": 4462.655,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 17.025,
+          "generation_ms": 4435.009,
+          "provider_calls": 1,
+          "prompt_characters": 2371,
+          "provider_request_ms": 4417.38,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 4311.374,
+          "cached": null
+        },
+        {
+          "id": "calc-01",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "40 + (2.1 × 70) + (-1.5 × 5) = 179.5 thousand dollars. The predicted price is $179,500.",
+            "sources": [
+              {
+                "section": "3.2 Fitting by Least Squares",
+                "page": 16,
+                "type": "formula",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 115.669,
+          "first_visible_ms": 115.665,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 107.709,
+          "generation_ms": 1.741,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "calc-02",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "New weight = old weight − learning rate × gradient = 3 − (0.2 × -4) = 3.8.",
+            "sources": [
+              {
+                "section": "2.3 Optimisation",
+                "page": 13,
+                "type": "formula",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 87.604,
+          "first_visible_ms": 87.6,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 78.211,
+          "generation_ms": 0.835,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "calc-03",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "σ(2) = 1 / (1 + exp(−(2))) ≈ 0.880797.",
+            "sources": [
+              {
+                "section": "4.1 Logistic Regression",
+                "page": 20,
+                "type": "formula",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 17.787,
+          "first_visible_ms": 17.784,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 13.164,
+          "generation_ms": 0.112,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "calc-04",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "Precision = TP / (TP + FP) = 9/12 = 75.00%.",
+            "sources": [
+              {
+                "section": "5.3 Measuring Classification Performance",
+                "page": 26,
+                "type": "table",
+                "label": "Table 5.3.2"
+              }
+            ]
+          },
+          "total_ms": 13.716,
+          "first_visible_ms": 13.714,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 11.248,
+          "generation_ms": 0.304,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "calc-05",
+          "group": "calculation",
+          "tier": "calculation_or_tree",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "P(disease | positive) = (0.02 × 0.9) / [(0.02 × 0.9) + ((1 − 0.02) × 0.1)] = 0.018 / 0.116 ≈ 15.52%.",
+            "sources": [
+              {
+                "section": "2.2 Probability and Uncertainty",
+                "page": 11,
+                "type": "formula",
+                "label": ""
+              }
+            ]
+          },
+          "total_ms": 28.196,
+          "first_visible_ms": 28.195,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 25.659,
+          "generation_ms": 0.261,
+          "provider_calls": 0,
+          "prompt_characters": 0,
+          "provider_request_ms": null,
+          "provider_first_content_ms": null,
+          "model_decode_ms": null,
+          "cached": null
+        },
+        {
+          "id": "absent-01",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 3198.805,
+          "first_visible_ms": 3198.803,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 10.504,
+          "generation_ms": 3181.162,
+          "provider_calls": 1,
+          "prompt_characters": 3950,
+          "provider_request_ms": 3137.132,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 2716.662,
+          "cached": null
+        },
+        {
+          "id": "absent-02",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 602.993,
+          "first_visible_ms": 602.992,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 68.644,
+          "generation_ms": 530.176,
+          "provider_calls": 1,
+          "prompt_characters": 3191,
+          "provider_request_ms": 497.753,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 267.264,
+          "cached": null
+        },
+        {
+          "id": "absent-03",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 542.456,
+          "first_visible_ms": 542.455,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 13.805,
+          "generation_ms": 526.662,
+          "provider_calls": 1,
+          "prompt_characters": 3242,
+          "provider_request_ms": 514.527,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 291.629,
+          "cached": null
+        },
+        {
+          "id": "absent-04",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 1464.761,
+          "first_visible_ms": 1464.758,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 13.815,
+          "generation_ms": 1448.791,
+          "provider_calls": 1,
+          "prompt_characters": 3861,
+          "provider_request_ms": 1432.486,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 1201.082,
+          "cached": null
+        },
+        {
+          "id": "absent-05",
+          "group": "absent",
+          "tier": "outside_book",
+          "passed": true,
+          "issues": [],
+          "response": {
+            "answer": "I don't know. The book does not provide enough information to answer that question.",
+            "sources": []
+          },
+          "total_ms": 443.303,
+          "first_visible_ms": 443.301,
+          "delta_events": 0,
+          "early_delta": false,
+          "retrieval_ms": 14.648,
+          "generation_ms": 426.668,
+          "provider_calls": 1,
+          "prompt_characters": 2806,
+          "provider_request_ms": 410.685,
+          "provider_first_content_ms": null,
+          "model_decode_ms": 247.907,
+          "cached": null
+        }
+      ],
+      "summary": {
+        "passed": 23,
+        "total": 25,
+        "provider_calls": 16,
+        "prompt_characters": 51690,
+        "provider_requests_with_early_visible_answer": 0,
+        "metrics": {
+          "total_ms": {
+            "n": 25,
+            "mean": 1665.766,
+            "median": 1464.761,
+            "p95": 4462.66
+          },
+          "first_visible_ms": {
+            "n": 25,
+            "mean": 1665.763,
+            "median": 1464.758,
+            "p95": 4462.655
+          },
+          "retrieval_ms": {
+            "n": 25,
+            "mean": 34.208,
+            "median": 13.815,
+            "p95": 131.243
+          },
+          "generation_ms": {
+            "n": 25,
+            "mean": 1626.284,
+            "median": 1448.791,
+            "p95": 4435.009
+          },
+          "model_decode_ms": {
+            "n": 16,
+            "mean": 2191.634,
+            "median": 2056.801,
+            "p95": 5031.3
+          },
+          "provider_first_content_ms": null,
+          "provider_request_ms": {
+            "n": 16,
+            "mean": 2518.198,
+            "median": 2513.26,
+            "p95": 5309.35
+          }
+        },
+        "tiers": {
+          "calculation_or_tree": {
+            "n": 7,
+            "mean": 40.187,
+            "median": 17.787,
+            "p95": 115.669
+          },
+          "factual": {
+            "n": 13,
+            "mean": 2700.809,
+            "median": 2663.074,
+            "p95": 5354.27
+          },
+          "outside_book": {
+            "n": 5,
+            "mean": 1250.464,
+            "median": 602.993,
+            "p95": 3198.805
+          }
+        },
+        "within_targets": {
+          "first_visible_under_1500ms": 13,
+          "retrieval_under_500ms": 25,
+          "factual_within_4000ms": 9,
+          "calculation_or_tree_within_8000ms": 7
+        }
+      }
+    }
+  },
+  "chunks": 367,
+  "finished_utc": "2026-12-07T13:49:26+00:00",
+  "environment": {
+    "application_sha256": "bd0e33511791e56b64f99d0ac4b05beb9ec97113b3619deac10a3f8e306ac285",
+    "book_sha256": "1613bbe44cb0b376edaa5b2c42a1e37170bd87b445a2199b453ab62b4a9d5bbd",
+    "cpu_arch": "arm64",
+    "python": "3.13.7"
+  }
+}
