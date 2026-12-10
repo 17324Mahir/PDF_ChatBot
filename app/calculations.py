@@ -39,7 +39,18 @@ def labelled(label):
 
 
 AREA_UNIT = r"(?:m\s*2|sq\.?\s*m|square\s+met(?:er|re)s?)"
-AGE_UNIT = r"(?:yrs?|years?)"
+AGE_UNIT = r"(?:yrs?|years?)(?![\s-]+(?:ago|later|after|before|since|from now|of (?!age\b))\b)"
+HOUSE_PRICE_MODEL = re.compile(r"\b(?:house|housing|home)[ -]price model\b")
+MISSING_HOUSE_INPUT = re.compile(r"\b(?:unknown|missing|unspecified|not (?:known|given|provided|specified))\b")
+AGE_QUALIFIER = re.compile(r"\b(?:not|under|over|younger than|older than|at least|at most|in|after|within|"
+                           r"(?:owned|occupied|rented|vacant|listed|lived) for) $")
+AGE_SUFFIX = r"(?:[ -]old| of age)\b"
+HOUSE_COUNT_WORDS = "two three four five six seven eight nine ten".split()
+HOUSE_COUNT = rf"(?:\d+|{'|'.join(HOUSE_COUNT_WORDS)})"
+SHARED_HOUSE_GROUP = (
+    rf"(?:(?:both|all|each)(?: (?:of )?(?:(?:the|these|those) )?(?:{HOUSE_COUNT} )?"
+    r"(?:houses?|homes?|them))?|every (?:house|home))"
+)
 
 
 def measurements(question, unit):
@@ -54,70 +65,125 @@ def measurements(question, unit):
 def house_price_request(question):
     if not re.search(r"\b(?:house|houses|housing|home|homes)\b", question):
         return False
-    intent = re.sub(r"house[ -]price model", "model", question)
-    return bool(re.search(r"price|predict|worth|how much|estimate|cost|value", intent))
+    intent = HOUSE_PRICE_MODEL.sub("model", question)
+    return bool(re.search(r"price|predict|worth|how much|estimat|cost|value", intent)
+                or re.match(r"(?:house|housing|home)[ -]price model\s*:", question))
 
 
-def multiple_house_request(question):
-    question = normalize(question)
+def explicitly_shared(question, measurement, feature):
+    """Look for a group or a shared feature attached to this measurement."""
+    before = question[:measurement.start()]
+    after = question[measurement.end():]
+    feature_label = rf"(?:an? )?{feature}(?: of| is)?"
+    if feature == "age":
+        after = re.sub(rf"^{AGE_SUFFIX}", "", after)
+        feature_label += r"|aged"
+    qualifier = rf"(?:(?:{feature_label}) )?"
+    # Include a collective modifier such as "two 5-year-old houses". Limit the
+    # counted subject to the request or its own clause, where it identifies the group.
+    counted_group = rf"(?:^|[.!?;:,] |\b(?:for|given|consider|(?:prices?|values?) of) )(?:the )?{HOUSE_COUNT}"
+    subject = rf"(?:\b{SHARED_HOUSE_GROUP}|\bthey|{counted_group} (?:houses|homes)(?: that| which)?)"
+    return bool(
+        re.search(rf"\b(?:same|shared|common) {feature}(?: of| is)?\s*[:=,]?\s*$", before)
+        or re.search(rf"{subject} (?:(?:is|are|was|were|has|have|share|being|with) )?{qualifier}$", before)
+        or (re.match(r" (?:houses|homes)\b", after) and re.search(rf"{counted_group} $", before))
+        or re.match(rf"\s+(?:each(?: (?:house|home))?|apiece|for {SHARED_HOUSE_GROUP})\b"
+                    r"(?=\s*(?:[,.;?!]|$)|\s+(?:and|with)\b)", after)
+    )
+
+
+def house_price_inputs(question):
+    """Return area/age pairs or a clarification for a concrete prediction request."""
     if not house_price_request(question):
-        return False
-    areas, _ = measurements(question, AREA_UNIT)
-    ages, _ = measurements(question, AGE_UNIT)
-    if len(areas) > 1 or len(ages) > 1:
-        return True
-    plural = re.search(r"\b(?:houses|homes|both|each|other house)\b", question)
-    return bool(plural and (areas or ages or "house-price model" in question or "house price model" in question))
+        return None, None
+    areas, area_spans = measurements(question, AREA_UNIT)
+    ages, age_spans = measurements(question, AGE_UNIT)
+    plural = re.search(r"\b(?:houses|homes|(?:other|another|second) (?:house|home)|"
+                       r"and (?:another|the other)|both (?:prices|predictions))\b", question)
+    varying_areas = len(areas) > 1
+    varying_ages = len(ages) > 1
+    multiple = varying_areas or varying_ages or bool(plural)
+    missing = MISSING_HOUSE_INPUT.search(question)
+    if not (areas or ages or (missing and re.search(r"\b(?:age|area)\b", question))
+            or (multiple and HOUSE_PRICE_MODEL.search(question))):
+        return None, None
+
+    age_hint = ("Please provide each house's age in years, or explicitly state that they share one age."
+                if multiple else "Please provide the house's age in years.")
+    area_hint = ("Please provide each house's area in square metres, or explicitly state that they share one area."
+                 if multiple else "Please provide the house's area in square metres.")
+    pair_hint = "Please provide the area in square metres and the age in years for one house at a time."
+    if not areas and not ages:
+        return None, pair_hint
+    if not ages or any(AGE_QUALIFIER.search(question[:match.start()]) for match in age_spans):
+        return None, age_hint
+    if not areas:
+        return None, area_hint
+    if missing or any(not math.isfinite(n) or n < 0 for n in areas + ages):
+        return None, pair_hint
+    if not multiple:
+        return [(areas[0], ages[0])], None
+
+    # A single value may be reused only when the wording applies it to the group.
+    if varying_areas == varying_ages:
+        return None, pair_hint
+    shared_feature = "age" if varying_areas else "area"
+    shared_span = age_spans[0] if varying_areas else area_spans[0]
+    if not explicitly_shared(question, shared_span, shared_feature):
+        return None, age_hint if varying_areas else area_hint
+
+    remainder = question
+    for match in sorted(area_spans + age_spans, key=lambda m: m.start(), reverse=True):
+        suffix = remainder[match.end():]
+        if match in age_spans:
+            suffix = re.sub(rf"^{AGE_SUFFIX}", "", suffix)
+        remainder = remainder[:match.start()] + " " + suffix
+    count_pattern = rf"\b({HOUSE_COUNT})\s+(?:houses|homes)\b"
+    counts = [int(n) if n.isdecimal() else HOUSE_COUNT_WORDS.index(n) + 2
+              for n in re.findall(count_pattern, remainder)]
+    if any(count != max(len(areas), len(ages)) for count in counts):
+        return None, pair_hint
+    remainder = re.sub(count_pattern, "", remainder)
+    if re.search(rf"\d|\b(?:not|except|respectively|different {shared_feature}s)\b|n['’]t\b", remainder):
+        return None, pair_hint
+    if varying_areas:
+        ages *= len(areas)
+    else:
+        areas *= len(ages)
+    return list(zip(areas, ages, strict=True)), None
+
+
+def house_price_clarification(question):
+    _, hint = house_price_inputs(normalize(question))
+    if hint:
+        return "I don't know the predicted price from the supplied inputs. " + hint
 
 
 def house(question, evidence):
-    if not house_price_request(question):
-        return None
     if not ("thousands of dollars" in evidence and "on area" in evidence):
         return None
     # The book states three learned coefficients in prose. Read each by its role.
     # Even when a question mentions these same features, avoid claiming a price
     # as an answer to a residual or counterfactual comparison.
-    if re.search(r"residual|differen|more than|less than|increase|decrease|compar|derivative", question):
+    if re.search(r"\b(?:residuals?|differences?|more than|less than|increas\w*|decreas\w*|compar\w*|derivatives?)\b",
+                 question):
+        return None
+    inputs, _ = house_price_inputs(question)
+    if not inputs:
         return None
     intercept = number(rf"intercept of ({NUMBER})", evidence)
     area_weight = number(rf"weight of ({NUMBER}) on area", evidence)
     age_weight = number(rf"weight of ({NUMBER}) on age", evidence)
-    areas, area_spans = measurements(question, AREA_UNIT)
-    ages, age_spans = measurements(question, AGE_UNIT)
-    if not areas or not ages or None in (intercept, area_weight, age_weight):
+    if None in (intercept, area_weight, age_weight):
         return None
-    if min(*areas, *ages) < 0 or not all(math.isfinite(n) for n in areas + ages):
-        return None
-    if multiple_house_request(question):
-        # Broadcast one shared measurement. If both lists vary, or any input
-        # is unidentified, we cannot establish the pairs from this construction.
-        if (len(areas) == 1) == (len(ages) == 1):
-            return None
-        # One age attached to "the first" is not a common age. A request
-        # for "both prices" also says nothing about whether their ages match.
-        context = re.sub(r"\b(?:both|all) (?:prices|predictions|values|results)\b|house[ -]price model",
-                         "", question)
-        individual = re.search(r"\b(?:first|second|third|last|former|latter)\b", context)
-        individual = individual or len(re.findall(r"\b(?:house|home)\b", context)) > 1
-        if individual and not re.search(r"\b(?:both|all|each|same|shared|common)\b", context):
-            return None
-        remainder = question
-        for match in sorted(area_spans + age_spans, key=lambda m: m.start(), reverse=True):
-            remainder = remainder[:match.start()] + " " + remainder[match.end():]
-        remainder = re.sub(r"\b\d+\s+(?:houses|homes)\b", "", remainder)
-        if re.search(r"\d|unknown|missing|unspecified|not (?:known|given)|different ages|different areas|respectively", remainder):
-            return None
     prices = []
-    for i in range(max(len(areas), len(ages))):
-        area = areas[0] if len(areas) == 1 else areas[i]
-        age = ages[0] if len(ages) == 1 else ages[i]
+    for area, age in inputs:
         thousands = intercept + area_weight * area + age_weight * age
         dollars = thousands * 1000
         if not math.isfinite(dollars):
             return None
         price = f"${dollars:,.2f}".removesuffix(".00")
-        label = f"{area:g} m², {age:g} years old: " if len(areas) + len(ages) > 2 else ""
+        label = f"{area:g} m², {age:g} years old: " if len(inputs) > 1 else ""
         prices.append(f"{label}{intercept:g} + ({area_weight:g} × {area:g}) + ({age_weight:g} × {age:g}) "
                       f"= {thousands:g} thousand dollars. The predicted price is {price}.")
     return "\n".join(prices)

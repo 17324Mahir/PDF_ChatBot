@@ -10,7 +10,7 @@ from weakref import WeakKeyDictionary
 import httpx
 
 from .claims import ClaimDecoder, anchored, choose_context, evidence_cards, exact_definition, relevant_passage
-from .calculations import arithmetic, calculate, multiple_house_request
+from .calculations import arithmetic, calculate, house_price_clarification
 from .tables import table_lookup
 from .tree import decide_loan
 
@@ -336,12 +336,12 @@ async def stream_answer(question, chunks, client):
             answer, chunk = resolved
             direct = {"answer": answer, "sources": [source(chunk)]}
             break
-    if not direct and multiple_house_request(question):
-        direct = {"answer": "I don't know from the supplied inputs. To apply the book's house-price model, "
-                            "ask for one house at a time, or give one shared age or area and list the other values.",
-                  "sources": []}
-    if not chunks or (not direct and missing_requested_attribute(question, " ".join(c["text"] for c in chunks))):
-        direct = unknown()
+    if not direct:
+        clarification = house_price_clarification(question) if not scope else None
+        if clarification:
+            direct = {"answer": clarification, "sources": []}
+        elif not chunks or missing_requested_attribute(question, " ".join(c["text"] for c in chunks)):
+            direct = unknown()
     if direct:
         yield {"event": "delta", "text": direct["answer"], "sources": direct["sources"]}
         yield {"event": "done", **direct}
