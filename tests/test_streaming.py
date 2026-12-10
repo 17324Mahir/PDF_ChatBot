@@ -7,7 +7,7 @@ import httpx
 
 from app.answer import ModelUnavailable, stream_answer, verified_claim
 
-DROPOUT = {"type": "text", "label": "", "page": 41, "section": "8.4 Training Networks Well",
+DROPOUT = {"type": "text", "label": "", "page": 37, "pdf_page": 41, "section": "8.4 Training Networks Well",
            "text": "Dropout randomly disables units during training. All units are used at prediction time."}
 QUESTION = "Describe dropout during training and prediction."
 
@@ -49,12 +49,14 @@ class ProviderStreaming(unittest.IsolatedAsyncioTestCase):
             events = stream_answer(QUESTION, [DROPOUT], client)
             first = await asyncio.wait_for(anext(events), 2)
             self.assertEqual("delta", first["event"])
-            self.assertEqual(41, first["sources"][0]["page"])
+            self.assertEqual(37, first["sources"][0]["page"])
+            self.assertEqual(41, first["sources"][0]["pdf_page"])
             self.assertFalse(upstream.closed)
             gate.set()
             rest = [event async for event in events]
         self.assertEqual(["delta", "done"], [e["event"] for e in rest])
         self.assertEqual(first["text"] + rest[0]["text"], rest[1]["answer"])
+        self.assertEqual(first["sources"], rest[1]["sources"])
         self.assertTrue(upstream.closed)
 
     async def test_truncated_or_malformed_response_has_no_completed_answer(self):

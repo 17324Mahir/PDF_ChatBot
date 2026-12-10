@@ -15,9 +15,12 @@ import unicodedata
 import httpx
 import numpy as np
 import onnxruntime as ort
+import pymupdf
 from tokenizers import Tokenizer, __version__ as tokenizers_version
 
 from .build_cache import build_lock, file_digest
+from .ingest import BOOK
+from .page_labels import printed_page_label
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -146,6 +149,18 @@ STOP = set("a an and are as at be book by can do does for from how i in into is 
 REF = re.compile(r"\b(table|figure|fig\.?)\s+([a-z0-9]+\.\d+\.\d+)\b", re.I)
 
 
+def upgrade_legacy_pages(chunks):
+    """Resolve printed labels in memory when an older index stores only PDF positions."""
+    legacy = [chunk for chunk in chunks if "pdf_page" not in chunk]
+    if legacy:
+        with pymupdf.open(BOOK) as book:
+            positions = {chunk["page"] for chunk in legacy}
+            labels = {n: printed_page_label(book[n - 1]) for n in positions}
+        for chunk in legacy:
+            position = chunk["page"]
+            chunk.update(pdf_page=position, page=labels[position])
+
+
 class Search:
     def __init__(self):
         self.encoder = Encoder()
@@ -158,6 +173,7 @@ class Search:
         self.db.execute("PRAGMA query_only=ON")
         rows = self.db.execute("SELECT payload,vector FROM chunks ORDER BY rowid").fetchall()
         self.chunks = [json.loads(row[0]) for row in rows]
+        upgrade_legacy_pages(self.chunks)
         self.matrix = np.vstack([np.frombuffer(row[1], dtype="float32") for row in rows])
         self.by_source = {}
         self.figure_files = {}
@@ -174,7 +190,7 @@ class Search:
             if chunk.get("image"):
                 self.figure_files[chunk["image"]] = chunk["image"]
                 self.figure_files[f"{chunk['id']}.png"] = chunk["image"]
-            key = (chunk["section"], chunk["page"], chunk["type"], chunk["label"])
+            key = (chunk["section"], chunk["pdf_page"], chunk["type"], chunk["label"])
             self.by_source.setdefault(key, []).append(chunk)
 
         # Exact strings preserve distinctions in units, signs, and reference IDs.

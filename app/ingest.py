@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 import pymupdf
 
+from . import page_labels
 from .build_cache import build_lock, file_digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,6 +101,7 @@ def extract(book, output, figures, tables):
     chapter = section = "Title page"
     for page_num, page in enumerate(book, 1):
         blocks = [b for b in page.get_text("dict")["blocks"] if "lines" in b]
+        printed_page = page_labels.printed_page_label(page, blocks)
         regions = []
         entries = []
         for block in blocks:
@@ -110,7 +112,7 @@ def extract(book, output, figures, tables):
             kind, number = match.groups()
             label = f"{kind} {number}"
             section_name = sections[number.rsplit(".", 1)[0]]
-            chunk = {"id": f"{kind.lower()}-{number}", "page": page_num, "type": kind.lower(),
+            chunk = {"id": f"{kind.lower()}-{number}", "type": kind.lower(),
                      "section": section_name, "label": label, "caption": caption}
             if kind == "Figure":
                 record = figures[number]
@@ -139,7 +141,7 @@ def extract(book, output, figures, tables):
         prose = []
         for block in blocks:
             y = block["bbox"][1]
-            if y < 38 or y >= 677 or any(top <= y <= bottom for top, bottom in regions):
+            if not page_labels.BODY_TOP <= y < page_labels.BODY_BOTTOM or any(top <= y <= bottom for top, bottom in regions):
                 continue
             text = block_text(block)
             if page_num <= 4:
@@ -178,13 +180,15 @@ def extract(book, output, figures, tables):
                 i += 1
                 text += f"\nEquation {number}: {transcription}"
                 kind = "formula"
-            entries.append({"id": f"p{page_num}-{i}", "type": kind, "page": page_num,
+            entries.append({"id": f"p{page_num}-{i}", "type": kind,
                             "section": section, "text": text, "label": ""})
+        for chunk in entries:
+            chunk.update(page=printed_page, pdf_page=page_num)
         chunks.extend(entries)
     expected = {f"Figure {k}" for k in figures} | {f"Table {k}" for k in tables}
     if seen_assets != expected or len(seen_assets) != 33:
         raise ValueError(f"Unexpected table/figure inventory: {sorted(expected ^ seen_assets)}")
-    if {c["page"] for c in chunks} != set(range(1, 49)):
+    if {c["pdf_page"] for c in chunks} != set(range(1, 49)):
         raise ValueError("Extraction left a PDF page without searchable evidence")
     return chunks
 
@@ -221,6 +225,7 @@ def build_chunks(pdf_path=BOOK, build_dir=BUILD):
         tables_data = (DATA / "table_layout.json").read_bytes()
         inputs = {"book": book_hash, "figures": hashlib.sha256(figures_data).hexdigest(),
                   "tables": hashlib.sha256(tables_data).hexdigest(), "extractor": file_digest(Path(__file__)),
+                  "page_labels": file_digest(Path(page_labels.__file__)),
                   "pymupdf": pymupdf.VersionBind}
         chunks = cached_chunks(build_dir, inputs)
         if chunks is not None:

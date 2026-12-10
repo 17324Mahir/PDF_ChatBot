@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, StringConstraints
 
 from .answer import ModelUnavailable
 from .service import AnswerService
@@ -29,7 +29,8 @@ class Ask(BaseModel):
 
 class Source(BaseModel):
     section: str
-    page: int = Field(ge=1, le=48)
+    page: int | str | None = Field(description="Page number printed in the book, or null for an unnumbered page.")
+    pdf_page: int = Field(ge=1, le=48, description="One-based file position for opening the PDF.")
     type: Kind
     label: str
 
@@ -127,8 +128,13 @@ async def ask_stream(request: Ask):
 
 
 @app.get("/evidence")
-def evidence(section: str, page: Annotated[int, Query(ge=1, le=48)], type: Kind, label: str = ""):
-    found = book().by_source.get((section, page, type, label))
+def evidence(
+    section: str,
+    pdf_page: Annotated[int, Query(ge=1, le=48, validation_alias=AliasChoices("pdf_page", "page"))],
+    type: Kind,
+    label: str = "",
+):
+    found = book().by_source.get((section, pdf_page, type, label))
     if not found:
         raise HTTPException(404, "Source not found")
     first = found[0]

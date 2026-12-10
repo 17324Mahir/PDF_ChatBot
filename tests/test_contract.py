@@ -10,14 +10,27 @@ from app.main import app
 
 class ContractTests(TestCase):
     def setUp(self):
-        chunk = {"id": "chapter-1", "text": "A feature is a measurable property.",
-                 "section": "1.2 Data, Features and Targets", "page": 5, "type": "text", "label": ""}
-        self.index = Mock(chunks=[chunk])
+        chunk = {"id": "chapter-1", "text": "Feature. A feature is a measurable property.",
+                 "section": "1.2 Data, Features and Targets", "page": 1, "pdf_page": 5, "type": "text", "label": ""}
+        self.index = Mock(chunks=[chunk], by_source={(chunk["section"], 5, "text", ""): [chunk]})
         self.index.find.return_value = [chunk]
         search = patch("app.main.Search", return_value=self.index)
         search.start()
         self.addCleanup(search.stop)
         self.client = self.enterContext(TestClient(app))
+
+    def test_citation_shows_book_page_and_opens_matching_evidence(self):
+        response = self.client.post("/ask", json={"question": "What is a feature?"})
+        self.assertEqual(200, response.status_code)
+        citation, = response.json()["sources"]
+        self.assertEqual((1, 5), (citation["page"], citation["pdf_page"]))
+        preview = self.client.get("/evidence", params=citation)
+        self.assertEqual(200, preview.status_code)
+        self.assertIn("A feature is a measurable property.", preview.json()["text"])
+        # Old clients sent the file position in the page query parameter.
+        legacy = {**citation, "page": citation["pdf_page"]}
+        del legacy["pdf_page"]
+        self.assertEqual(preview.json(), self.client.get("/evidence", params=legacy).json())
 
     def test_blank_wrong_type_and_oversize_questions(self):
         for payload in ({}, {"question": "   "}, {"question": None},

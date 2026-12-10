@@ -16,6 +16,9 @@ from urllib import error, request
 
 from .questions import CASES, Case, Source
 
+# Printed labels in PDF order for the supplied edition. Page one of the file is the unnumbered title.
+PRINTED_PAGES = (None, "ii", "iii", "iv", *range(1, 45))
+
 
 def normalize(value: str) -> str:
     value = unicodedata.normalize("NFKC", value).casefold()
@@ -26,12 +29,15 @@ def normalize(value: str) -> str:
 def source_is_valid(source: object) -> bool:
     if not isinstance(source, dict):
         return False
-    page = source.get("page")
+    pdf_page = source.get("pdf_page")
     kind = source.get("type")
     label = source.get("label")
     if not isinstance(source.get("section"), str) or not source["section"].strip():
         return False
-    if type(page) is not int or not 1 <= page <= 48:
+    if type(pdf_page) is not int or not 1 <= pdf_page <= len(PRINTED_PAGES) or "page" not in source:
+        return False
+    printed = PRINTED_PAGES[pdf_page - 1]
+    if type(source["page"]) is not type(printed) or source["page"] != printed:
         return False
     if kind == "table" or kind == "figure":
         return isinstance(label, str) and bool(
@@ -68,7 +74,7 @@ def grade(case: Case, response: object) -> list[str]:
     if not isinstance(sources, list):
         issues.append("sources must be a list")
     elif not all(source_is_valid(source) for source in sources):
-        issues.append("invalid source section, page, type or label")
+        issues.append("invalid source section, printed page, PDF page, type or label")
     elif case.sources:
         if not any(source_matches(s, gold) for s in sources for gold in case.sources):
             issues.append("missing expected primary citation")
