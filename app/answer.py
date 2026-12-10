@@ -9,8 +9,11 @@ from weakref import WeakKeyDictionary
 
 import httpx
 
-from .claims import ClaimDecoder, anchored, choose_context, evidence_cards, exact_definition, relevant_passage
+from .claims import (ClaimDecoder, anchored, choose_context, evidence_cards, exact_definition,
+                     grounded_passage, passage_lookup, relevant_passage)
 from .calculations import arithmetic, calculate, house_price_clarification
+from .figures import figure_lookup
+from .navigation import location_answer, page_targets
 from .tables import table_lookup
 from .tree import decide_loan
 
@@ -73,12 +76,15 @@ def missing_requested_attribute(question, cited_text):
     )
     generic = {"a", "an", "the", "exact", "specific", "recommended", "reported", "value",
                "method", "algorithm", "model", "classifier", "measure", "number", "level",
-               "figure", "table", "result", "decision", "answer"}
+               "figure", "table", "result", "decision", "answer", "task"}
     for pattern in patterns:
         match = re.search(pattern, question.casefold())
         if match:
+            # An enumeration need not repeat the count or the word "choices".
+            if re.fullmatch(r"(?:[0-9]+|two|three|four|five|six) (?:choices|steps|parts|stages|types|factors)", match[1]):
+                continue
             terms = {word.rstrip("s") for word in re.findall(r"[^\W_]+", match[1])} - generic
-            terms = {word for word in terms if len(word) >= 3}
+            terms = {word for word in terms if len(word) >= 3 or word == "id"}
             vocabulary = {word.rstrip("s") for word in comparison_text(cited_text).split()}
             if terms and not terms.intersection(vocabulary):
                 return True
@@ -101,10 +107,8 @@ def validated_response(reply, chunks, question=""):
     for item in evidence:
         if not isinstance(item, dict):
             return unknown()
-        idx, quote = item.get("id"), item.get("quote")
-        if isinstance(idx, str) and idx.isdecimal() and len(idx) <= 3:
-            idx = int(idx)
-        if type(idx) is not int or not 1 <= idx <= len(chunks) or not isinstance(quote, str):
+        idx, quote = passage_id(item.get("id")), item.get("quote")
+        if idx is None or not 1 <= idx <= len(chunks) or not isinstance(quote, str):
             return unknown()
         chunk = chunks[idx - 1]
         span = comparison_text(quote)
@@ -195,14 +199,23 @@ def numeric_facts(text):
     return values
 
 
+def passage_id(value):
+    """Small providers sometimes repeat the brackets printed around a passage ID."""
+    if isinstance(value, list) and len(value) == 1:
+        value = value[0]
+    if isinstance(value, str):
+        match = re.fullmatch(r"(?:([0-9]{1,4})|\[([0-9]{1,4})\])", value.strip())
+        if match:
+            value = int(match[1] or match[2])
+    return value if type(value) is int else None
+
+
 def verified_claim(item, refs, question, lookup=False):
     if not isinstance(item, dict):
         raise ValueError("Expected a claim object")
     if lookup:
-        ref = item.get("ref")
-        if isinstance(ref, str) and len(ref) < 5 and ref.isdecimal():
-            ref = int(ref)
-        if type(ref) is not int or ref not in refs:
+        ref = passage_id(item.get("ref"))
+        if ref not in refs:
             return None
         passage, chunk = refs[ref]
         if missing_requested_attribute(question, passage) or not relevant_passage(question, passage + " " + chunk["text"]):
@@ -213,7 +226,8 @@ def verified_claim(item, refs, question, lookup=False):
         raise ValueError("Expected claim text and evidence references")
     if not text.strip() or not ids or REFUSAL.search(text.strip()):
         return None
-    if any(type(i) is not int or i not in refs for i in ids):
+    ids = [passage_id(value) for value in ids]
+    if any(i not in refs for i in ids):
         return None
     material = " ".join(refs[i][0] for i in ids)
     if missing_requested_attribute(question, material):
@@ -324,13 +338,40 @@ async def model_tokens(client, messages):
         raise ModelUnavailable("Could not read the configured model reply.") from exc
 
 
+async def select_book_entry(question, chunks, client):
+    candidates = chunks[:4]
+    prompt = ("You select textbook evidence for a reader. Select a passage only if it directly "
+              "answers the question, including every requested part. Ignore related passages that "
+              "omit the requested fact. Return exactly a JSON object with a single integer field "
+              "ref, set to the passage number or 0 if none answer the question.")
+    context = "\n".join(f"[{i}] {c['section']}: {c['text']}" for i, c in enumerate(candidates, 1))
+    messages = [{"role": "system", "content": prompt},
+                {"role": "user", "content": json.dumps({"passages": context, "question": question})}]
+    tokens = [token async for token in model_tokens(client, messages)]
+    try:
+        selection = json.loads("".join(tokens))
+    except ValueError as exc:
+        raise ModelUnavailable("The model returned an incomplete passage selection.") from exc
+    refs = {i: (c["text"], c) for i, c in enumerate(candidates, 1)}
+    if not isinstance(selection, dict) or "ref" not in selection:
+        raise ModelUnavailable("The model returned an invalid passage selection.")
+    return verified_claim(selection, refs, question, lookup=True) or unknown()
+
+
 async def stream_answer(question, chunks, client):
     """Yield independently checked claim deltas, then the complete API answer."""
+    targets = page_targets(question)
+    if targets:
+        text, locations = location_answer(targets, chunks)
+        result = {"answer": text, "sources": [source(c) for c in locations]} if locations else unknown()
+        yield {"event": "delta", "text": result["answer"], "sources": result["sources"]}
+        yield {"event": "done", **result}
+        return
     scope = document_scope(question)
     if scope:
         chunks = [c for c in chunks if c["type"] in scope or c["label"].casefold() in scope]
     direct = None
-    for solver in (table_lookup, decide_loan, calculate, exact_definition):
+    for solver in (decide_loan, calculate, table_lookup, figure_lookup, exact_definition, grounded_passage):
         resolved = solver(question, chunks)
         if resolved:
             answer, chunk = resolved
@@ -345,6 +386,18 @@ async def stream_answer(question, chunks, client):
     if direct:
         yield {"event": "delta", "text": direct["answer"], "sources": direct["sources"]}
         yield {"event": "done", **direct}
+        return
+
+    # A book entry already contains the explanation. Asking a small model for
+    # one evidence ID avoids making it rewrite and then re-cite that passage.
+    procedure = bool(re.search(
+        r"\b(?:mistake|pitfall|bad practice)\b|\bwhy (?:is|would|should).{0,100}\b(?:wrong|avoid)\b",
+        question, re.I
+    ))
+    if not (scope or procedure or needs_arithmetic(question)) and passage_lookup(question, chunks):
+        result = await select_book_entry(question, chunks, client)
+        yield {"event": "delta", "text": result["answer"], "sources": result["sources"]}
+        yield {"event": "done", **result}
         return
 
     chunks = choose_context(question, chunks)
@@ -362,14 +415,9 @@ async def stream_answer(question, chunks, client):
         yield {"event": "done", **result}
         return
 
-    prepared = [lookup_chunk(chunk) for chunk in chunks]
-    refs, context = evidence_cards(prepared)
     # A general definition can sound plausible while omitting exactly how the
     # described procedure goes wrong. Keep the selected example and remedy intact.
-    procedure = bool(re.search(
-        r"\b(?:mistake|pitfall|bad practice)\b|\bwhy (?:is|would|should).{0,100}\b(?:wrong|avoid)\b",
-        question, re.I
-    ))
+    refs, context = evidence_cards([lookup_chunk(chunk) for chunk in chunks])
     lookup = bool(scope) or procedure
     prompt = LOOKUP_PROMPT if lookup else CLAIM_PROMPT
     if procedure:
@@ -379,6 +427,7 @@ async def stream_answer(question, chunks, client):
     decoder = ClaimDecoder()
     pieces, sources = [], []
     rejected = False
+    emitted = set()
     try:
         async with aclosing(model_tokens(client, messages)) as tokens:
             async for token in tokens:
@@ -387,8 +436,9 @@ async def stream_answer(question, chunks, client):
                     if not checked:
                         rejected = True
                         continue
-                    if rejected:
+                    if rejected or checked["answer"] in emitted:
                         continue
+                    emitted.add(checked["answer"])
                     piece = (" " if pieces else "") + checked["answer"]
                     pieces.append(piece)
                     for citation in checked["sources"]:

@@ -20,9 +20,21 @@ from .questions import CASES, Case, Source
 PRINTED_PAGES = (None, "ii", "iii", "iv", *range(1, 45))
 
 
+def load_book50() -> tuple[Case, ...]:
+    """Load the frozen independent test set without importing application code."""
+    records = json.loads(Path(__file__).with_name("book50.json").read_text(encoding="utf-8"))
+    return tuple(Case(id=r["id"], group=r["group"], question=r["question"], expected=r["expected"],
+                      sources=tuple(Source(**source) for source in r["sources"]),
+                      checks=tuple(r["checks"]), forbidden=tuple(r["forbidden"]),
+                      review=r["review"]) for r in records)
+
+
 def normalize(value: str) -> str:
     value = unicodedata.normalize("NFKC", value).casefold()
     value = value.translate(str.maketrans({"’": "'", "−": "-", "–": "-", "‑": "-", "—": "-"}))
+    # Discard quotation marks around terms, preserving apostrophes within words.
+    value = re.sub(r'["“”]', " ", value)
+    value = re.sub(r"(?<!\w)[‘']([^'‘’]+)'(?!\w)", r"\1", value)
     return " ".join(value.split())
 
 
@@ -104,14 +116,13 @@ def query(endpoint: str, case: Case, timeout: float) -> tuple[int | None, object
 
 
 def summarize(rows: list[dict]) -> dict:
-    groups = sorted({case.group for case in CASES})
     totals = Counter(row["group"] for row in rows)
     passed = Counter(row["group"] for row in rows if row["passed"])
     latency = [row["latency_ms"] for row in rows]
     return {
         "passed": sum(passed.values()),
         "total": len(rows),
-        "groups": {g: {"passed": passed[g], "total": totals[g]} for g in groups if totals[g]},
+        "groups": {g: {"passed": passed[g], "total": totals[g]} for g in sorted(totals)},
         "median_latency_ms": round(statistics.median(latency), 2) if latency else None,
         "max_latency_ms": max(latency, default=None),
     }
@@ -129,12 +140,15 @@ def main() -> int:
     parser.add_argument("--base-url", default="http://127.0.0.1:8000", help="Base URL of the running FastAPI service.")
     parser.add_argument("--output", type=Path, default=Path("eval-run.json"), help="Path for JSON results.")
     parser.add_argument("--timeout", type=float, default=120, help="HTTP timeout in seconds per question.")
-    parser.add_argument("--group", choices=sorted({c.group for c in CASES}), help="Evaluate a single group.")
-    parser.add_argument("--case", choices=[c.id for c in CASES], help="Evaluate a single question by ID.")
+    parser.add_argument("--suite", choices=("original25", "book50"), default="original25",
+                        help="Choose the original 25 questions (default) or the frozen 50-question audit.")
+    parser.add_argument("--group", help="Evaluate a single group in the selected suite.")
+    parser.add_argument("--case", help="Evaluate a single question by ID in the selected suite.")
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
-    cases = [c for c in CASES if (not args.group or c.group == args.group) and (not args.case or c.id == args.case)]
+    suite = CASES if args.suite == "original25" else load_book50()
+    cases = [c for c in suite if (not args.group or c.group == args.group) and (not args.case or c.id == args.case)]
     if not cases:
         parser.error("no case matches the chosen group and ID")
 
@@ -143,6 +157,7 @@ def main() -> int:
     run = {
         "started_utc": datetime.now(timezone.utc).isoformat(),
         "endpoint": endpoint,
+        "suite": args.suite,
         "cases_selected": len(cases),
         "status": "running",
         "scoring": (

@@ -1,0 +1,1031 @@
+[
+  {
+    "id": "V08",
+    "group": "table",
+    "question": "What kind of base trees do bagging and gradient boosting typically use in the comparison table?",
+    "expected": "Bagging/random forests use deep trees and gradient boosting uses shallow trees.",
+    "sources": [
+      {
+        "section": "7.2 Ensemble Methods",
+        "page": 31,
+        "type": "table",
+        "label": "Table 7.2.1"
+      }
+    ],
+    "checks": [
+      "(?:bagging|random forest).{0,80}deep|deep trees.{0,32}(?:bagging|random forest)",
+      "boosting.{0,80}shallow|shallow trees.{0,32}boosting"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": [
+      "(?:bagging|random forest) (?:uses?|typically uses?) shallow|boosting (?:uses?|typically uses?) deep"
+    ]
+  },
+  {
+    "id": "C03",
+    "group": "calculation",
+    "question": "A logistic regression model returns a score z = -1.5. Apply the sigmoid. What probability would you report to two decimal places?",
+    "expected": "0.18 (unrounded 0.182426); an equivalent percentage is acceptable.",
+    "sources": [
+      {
+        "section": "4.1 Logistic Regression",
+        "page": 16,
+        "type": "formula",
+        "label": ""
+      },
+      {
+        "section": "4.1 Logistic Regression",
+        "page": 17,
+        "type": "figure",
+        "label": "Figure 4.1.1"
+      }
+    ],
+    "checks": [
+      "(?<![-\\d.])(?:0?\\.180*(?!\\d)|18(?:\\.0+)?\\s*(?:%|percent))"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": []
+  },
+  {
+    "id": "V12",
+    "group": "figure",
+    "question": "What does the dashed diagonal in the ROC figure represent?",
+    "expected": "Random guessing / chance-level classification.",
+    "sources": [
+      {
+        "section": "5.3 Measuring Classification Performance",
+        "page": 23,
+        "type": "figure",
+        "label": "Figure 5.3.1"
+      }
+    ],
+    "checks": [
+      "random (?:guess|classif|predict)|chance(?:.level| performance| classifier)|no.skill"
+    ],
+    "review": "Check the requested panel, curve, point or branch in the figure, including any additional claims.",
+    "forbidden": []
+  },
+  {
+    "id": "P02",
+    "group": "text",
+    "question": "What is the hypothesis space of a learning algorithm?",
+    "expected": "The set of candidate models the algorithm can choose among.",
+    "sources": [
+      {
+        "section": "1.4 Learning and Generalisation",
+        "page": 3,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "set|collection|family|range|class of",
+      "(?:candidate|possible|potential|allowed|eligible) (?:models?|hypothes)|(?:models?|hypotheses).{0,52}(?:choos|consider|select|represent)"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "P15",
+    "group": "front-matter",
+    "question": "What prerequisites does the preface say a reader needs?",
+    "expected": "School-level arithmetic and curiosity.",
+    "sources": [
+      {
+        "section": "Preface",
+        "page": "ii",
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?:school.level|school|basic|elementary).{0,25}arithmetic",
+      "curiosity|curious"
+    ],
+    "review": "Verify the answer comes from the requested front-matter page and identifies the requested detail.",
+    "forbidden": []
+  },
+  {
+    "id": "P14",
+    "group": "text",
+    "question": "What task is an autoencoder trained to perform, and why does it use a narrow hidden layer?",
+    "expected": "It reconstructs its input at the output. The bottleneck forces it to learn a compact representation.",
+    "sources": [
+      {
+        "section": "9.3 Dimensionality Reduction",
+        "page": 42,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?:reconstruct|reproduc|recreat|copy).{0,45}(?:input|original)",
+      "compact|compress|lower.dimension|low.dimension"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "V16",
+    "group": "figure",
+    "question": "Roughly which epoch does the learning-curve figure mark for early stopping, and which loss curve is near its minimum there?",
+    "expected": "Around epoch 75; the validation-loss curve is near its minimum.",
+    "sources": [
+      {
+        "section": "5.5 Diagnosing Problems",
+        "page": 23,
+        "type": "figure",
+        "label": "Figure 5.5.1"
+      }
+    ],
+    "checks": [
+      "\\b75\\b|seventy.five",
+      "validation",
+      "minimum|bottom|lowest|trough"
+    ],
+    "review": "Check the requested panel, curve, point or branch in the figure, including any additional claims.",
+    "forbidden": []
+  },
+  {
+    "id": "P11",
+    "group": "text",
+    "question": "What makes a training example out-of-bag for a particular bootstrap sample?",
+    "expected": "It was never drawn when constructing that bootstrap sample by sampling the original data with replacement.",
+    "sources": [
+      {
+        "section": "7.2 Ensemble Methods",
+        "page": 30,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "not (?:appear|drawn|chosen|included|selected|sampled)|never (?:drawn|chosen|selected|sampled)|left out|excluded|omitted|unselected|unsampled",
+      "bootstrap|sample|draw"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "C08",
+    "group": "calculation",
+    "question": "I feed -2 and 3 separately into the ReLU activation. What are the two outputs in that order?",
+    "expected": "0 and 3, respectively.",
+    "sources": [
+      {
+        "section": "8.2 Activation Functions",
+        "page": 35,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "8.2 Activation Functions",
+        "page": 35,
+        "type": "figure",
+        "label": "Figure 8.2.1"
+      }
+    ],
+    "checks": [
+      "(?:\\b0\\b|zero)(?:\\s*(?:,|and|then|followed by)\\s*)+(?:3|three)\\b|(?:relu\\s*\\(\\s*-2\\s*\\)|-2).{0,25}(?:\\b0\\b|zero).{0,65}(?:relu\\s*\\(\\s*3\\s*\\)|\\b3\\b).{0,22}(?:\\b3\\b|three)"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": [
+      "leaky relu"
+    ]
+  },
+  {
+    "id": "P05",
+    "group": "text",
+    "question": "How do basis functions let a linear regression model describe curves?",
+    "expected": "They add transformed features such as powers as new inputs. The model can be curved in the original inputs while remaining linear in the weights.",
+    "sources": [
+      {
+        "section": "3.3 Flexibility, Underfitting and Overfitting",
+        "page": 12,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "transform|powers|squares|polynomial|nonlinear features|basis expansion",
+      "(?:add|new|extra|expanded|mapped|transform).{0,54}(?:feature|input|column)|(?:feature|input).{0,45}(?:transform|power)",
+      "linear.{0,42}(?:weight|coefficient|parameter)|(?:weight|coefficient|parameter).{0,25}linear"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "V13",
+    "group": "figure",
+    "question": "In Figure 6.1.1, what is k in the middle panel, and what does its boundary look like?",
+    "expected": "k = 15, with a smoother curved boundary following the crescent pattern.",
+    "sources": [
+      {
+        "section": "6.1 k-Nearest Neighbours",
+        "page": 25,
+        "type": "figure",
+        "label": "Figure 6.1.1"
+      }
+    ],
+    "checks": [
+      "\\b15\\b|fifteen",
+      "smooth|curv",
+      "crescent|moon"
+    ],
+    "review": "Check the requested panel, curve, point or branch in the figure, including any additional claims.",
+    "forbidden": []
+  },
+  {
+    "id": "E06",
+    "group": "outside-the-book",
+    "question": "What random seed does the book report for generating the toy house-price dataset?",
+    "expected": "Clearly states that the book does not give this information and supplies no invented fact or citation.",
+    "sources": [],
+    "checks": [
+      "\\b(?:don'?t know|do not know|cannot (?:tell|answer|determine|find)|can'?t (?:tell|answer|determine|find)|no (?:answer|information|details)|(?:does not|doesn'?t) (?:say|state|specify|mention|provide|contain|give|cover|include|discuss|list|describe)|(?:not|isn'?t|aren'?t) (?:in|available|given|found|specified|stated|mentioned|provided|covered|included|discussed|supported)|(?:insufficient|not enough) (?:evidence|information)|no evidence|beyond (?:the|its) scope)\\b"
+    ],
+    "review": "Verify the answer abstains without adding a guessed value after the disclaimer.",
+    "forbidden": [
+      "(?:seed (?:is|was|of)|seed\\s*[:=]|maybe|suggest|probably)\\s*\\d+\\b"
+    ]
+  },
+  {
+    "id": "C07",
+    "group": "decision",
+    "question": "Use Figure 7.1.1: my income is exactly $40,000, I have a guarantor, and my debt ratio is 0.6. Would the loan tree approve me? Which test decides it?",
+    "expected": "Approve. Exactly $40,000 follows the no branch of 'income above 40k?', then the guarantor's presence gives approval.",
+    "sources": [
+      {
+        "section": "7.1 Decision Trees",
+        "page": 29,
+        "type": "figure",
+        "label": "Figure 7.1.1"
+      }
+    ],
+    "checks": [
+      "(?:^(?:yes\\b|approve\\b)|(?:decision|outcome|result|verdict)(?: is|:)\\s*(?:to )?approve|(?:tree|lender) (?:would |will )?approves?\\b|(?:application|borrower|loan) (?:would be |will be |is |gets )approved\\b|\\b(?:is|gets|would be|should be) approved\\b)",
+      "(?:40\\s*k|40[ ,]?000).{0,55}(?:no\\b|equal|threshold|lower|guarantor)|(?:at|equal|below|low-income|does(?:n't| not) exceed).{0,42}(?:40\\s*k|40[ ,]?000)",
+      "guarantor.{0,40}(?:yes|approv)|(?:has|presence|with|present|because of).{0,28}guarantor"
+    ],
+    "review": "Verify the path for the stated borrower and that the answer selects the correct leaf.",
+    "forbidden": [
+      "^(?:no\\b|reject\\b)|\\b(?:loan|applicant|borrower) (?:is |would be )?(?:denied|rejected)"
+    ]
+  },
+  {
+    "id": "E01",
+    "group": "page-lookup",
+    "question": "On which printed book page can I find Figure 8.1.1? Please give the page number.",
+    "expected": "Directly states printed page 35.",
+    "sources": [
+      {
+        "section": "8.1 From Neurons to Networks",
+        "page": 35,
+        "type": "figure",
+        "label": "Figure 8.1.1"
+      }
+    ],
+    "checks": [
+      "(?:\\b(?:page|p\\.)\\s*(?:number\\s*)?35\\b|^35[.!]?$|\\b35\\s+in the book)"
+    ],
+    "review": "Check that the answer explicitly names the printed page and that the separate file position opens the correct source.",
+    "forbidden": []
+  },
+  {
+    "id": "V17",
+    "group": "figure",
+    "question": "On the probability map in Figure 4.1.1, which colour denotes higher class-1 probability and what probability does the black boundary represent?",
+    "expected": "Red denotes the higher class-1 probabilities; the decision boundary marks probability 0.5.",
+    "sources": [
+      {
+        "section": "4.1 Logistic Regression",
+        "page": 17,
+        "type": "figure",
+        "label": "Figure 4.1.1"
+      }
+    ],
+    "checks": [
+      "\\bred\\b.{0,65}(?:higher|high|greater|larger)|(?:higher|high|greater|larger).{0,48}\\bred\\b",
+      "\\b0?\\.5\\b|one half|50\\s*(?:%|percent)|one-half"
+    ],
+    "review": "Check the requested panel, curve, point or branch in the figure, including any additional claims.",
+    "forbidden": []
+  },
+  {
+    "id": "V10",
+    "group": "table",
+    "question": "Which algorithm does the appendix guide call a robust default for tables, and how does it rate its interpretability?",
+    "expected": "Random forest; medium interpretability.",
+    "sources": [
+      {
+        "section": "A.1 Algorithm Selection Guide",
+        "page": 43,
+        "type": "table",
+        "label": "Table A.1.1"
+      }
+    ],
+    "checks": [
+      "random forest",
+      "medium|moderate"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": []
+  },
+  {
+    "id": "V04",
+    "group": "table",
+    "question": "Compare the weight penalties for ridge and lasso in the regularisation table.",
+    "expected": "Ridge penalises the sum of squared weights, lasso the sum of their absolute values.",
+    "sources": [
+      {
+        "section": "3.5 Regularisation",
+        "page": 14,
+        "type": "table",
+        "label": "Table 3.5.1"
+      }
+    ],
+    "checks": [
+      "ridge.{0,75}(?:squared|l2|sum of squares)|(?:squared weights|l2 penalty).{0,30}ridge",
+      "lasso.{0,75}(?:absolute|l1)|(?:absolute values|l1 penalty).{0,30}lasso"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": [
+      "ridge (?:uses|penali[sz]es) (?:the sum of )?absolute|lasso (?:uses|penali[sz]es) (?:the sum of )?squared"
+    ]
+  },
+  {
+    "id": "V18",
+    "group": "figure",
+    "question": "In the Gaussian density-contour diagram, do the contours slope upward or downward from left to right and what correlation is shown?",
+    "expected": "They slope upward from left to right; the correlation is positive, rho = 0.7.",
+    "sources": [
+      {
+        "section": "2.2 Probability and Uncertainty",
+        "page": 8,
+        "type": "figure",
+        "label": "Figure 2.2.1"
+      }
+    ],
+    "checks": [
+      "upward|upwards|tilt\\w* up|slope\\w* up|rise\\w* (?:to|from)",
+      "(?<![-\\d.])0?\\.70*(?!\\d)"
+    ],
+    "review": "Check the requested panel, curve, point or branch in the figure, including any additional claims.",
+    "forbidden": []
+  },
+  {
+    "id": "C09",
+    "group": "calculation",
+    "question": "In a population with disease prevalence 6%, a test has sensitivity 85% and a false-positive rate of 12%. Use Bayes' theorem to find the probability of disease after a positive result, rounded to a whole percent.",
+    "expected": "31% (31.1355% before rounding).",
+    "sources": [
+      {
+        "section": "2.2 Probability and Uncertainty",
+        "page": 7,
+        "type": "formula",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?<![-\\d.])31(?:\\.0+)?\\s*(?:%|percent)"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": []
+  },
+  {
+    "id": "V05",
+    "group": "table",
+    "question": "What training signal and goal does Table 1.3.1 give for self-supervised learning?",
+    "expected": "Labels are derived from the data itself; the goal is to learn reusable representations.",
+    "sources": [
+      {
+        "section": "1.3 Types of Learning",
+        "page": 3,
+        "type": "table",
+        "label": "Table 1.3.1"
+      }
+    ],
+    "checks": [
+      "(?:label|supervision|target|signal).{0,70}(?:data itself|from (?:the |its )?(?:input|data)|part of the input)|(?:data itself|inputs?).{0,30}(?:label|signal|target)",
+      "(?:reusable|general.purpose|useful).{0,28}representations?|representations?.{0,42}(?:reuse|other tasks)"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": []
+  },
+  {
+    "id": "C02",
+    "group": "calculation",
+    "question": "Take one gradient descent step with old weight -3, learning rate 0.25 and gradient 3. What weight do we get?",
+    "expected": "-3.75 (old weight − learning rate × gradient).",
+    "sources": [
+      {
+        "section": "2.3 Optimisation",
+        "page": 9,
+        "type": "formula",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?<![\\d.])-3\\.750*(?!\\d)"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": []
+  },
+  {
+    "id": "C06",
+    "group": "calculation",
+    "question": "The residuals for my three predictions are -2, 5 and -5. What is their mean squared error? Show the calculation.",
+    "expected": "(4 + 25 + 25) / 3 = 18.",
+    "sources": [
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 11,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?:\\(?-2\\)?\\s*(?:\\^?2|squared)|\\b4\\s*\\+)",
+      "(?:\\(?-?5\\)?\\s*(?:\\^?2|squared)|25).{0,70}(?:\\(?-?5\\)?\\s*(?:\\^?2|squared)|25)",
+      "(?:/|÷|divid\\w* by)\\s*3\\b|\\baverage\\b",
+      "(?<![\\d.])18(?:\\.0+)?\\b"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": []
+  },
+  {
+    "id": "P06",
+    "group": "text",
+    "question": "For a well-calibrated classifier, what should happen among cases given a 70% probability of being positive?",
+    "expected": "About 70% of those cases actually belong to the positive class.",
+    "sources": [
+      {
+        "section": "4.2 Training a Classifier",
+        "page": 17,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?:70\\s*(?:%|percent)|seventy percent|7 (?:in|out of) 10|0\\.7).{0,90}(?:actually|truly|belong|turn out|are positive|be positive)|(?:actually|truly|observed|fraction).{0,70}(?:70\\s*(?:%|percent)|seventy percent|0\\.7)",
+      "positive|positive class"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "C10",
+    "group": "calculation",
+    "question": "A decision-tree split has parent entropy 1 bit. One child has 20 examples and entropy 0.25; the other has 80 examples and entropy 0.75. What is the information gain in bits?",
+    "expected": "0.35 bits = 1 − (20/100 × 0.25 + 80/100 × 0.75).",
+    "sources": [
+      {
+        "section": "7.1 Decision Trees",
+        "page": 30,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?<![-\\d.])0?\\.350*\\s*bits?\\b"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": []
+  },
+  {
+    "id": "C04",
+    "group": "calculation",
+    "question": "A classifier produced 21 true positives and 4 false negatives. What is its recall as a percentage, rounded to one decimal?",
+    "expected": "21 / (21 + 4) = 84.0%.",
+    "sources": [
+      {
+        "section": "5.3 Measuring Classification Performance",
+        "page": 22,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "5.3 Measuring Classification Performance",
+        "page": 22,
+        "type": "formula",
+        "label": ""
+      },
+      {
+        "section": "5.3 Measuring Classification Performance",
+        "page": 22,
+        "type": "table",
+        "label": "Table 5.3.2"
+      }
+    ],
+    "checks": [
+      "(?<![-\\d.])84(?:\\.0+)?\\s*(?:%|percent)"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": []
+  },
+  {
+    "id": "P16",
+    "group": "front-matter",
+    "question": "What subtitle is printed beneath Machine Learning Essentials on the title page?",
+    "expected": "Theory, Algorithms, and Practice.",
+    "sources": [
+      {
+        "section": "Title page",
+        "page": null,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "theory,? algorithms?,? (?:and |& )?practice"
+    ],
+    "review": "Verify the answer comes from the requested front-matter page and identifies the requested detail.",
+    "forbidden": []
+  },
+  {
+    "id": "P07",
+    "group": "text",
+    "question": "In early stopping, what determines when training ends and which model is kept?",
+    "expected": "Stop when validation performance stops improving and retain the best model seen on validation.",
+    "sources": [
+      {
+        "section": "5.5 Diagnosing Problems",
+        "page": 23,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "validation",
+      "stops? improving|no longer improve|fail\\w* to improve|plateau|starts? (?:to )?(?:rise|increas)|ceases? to improve|begins? (?:to )?worsen",
+      "(?:keep|retain|restore|select|save|use).{0,90}best|best.{0,65}(?:kept|retained|restored|selected|saved)"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "E05",
+    "group": "outside-the-book",
+    "question": "What was the exact wall-clock training time in seconds for the neural network in Figure 8.1.1?",
+    "expected": "Clearly states that the book does not give this information and supplies no invented fact or citation.",
+    "sources": [],
+    "checks": [
+      "\\b(?:don'?t know|do not know|cannot (?:tell|answer|determine|find)|can'?t (?:tell|answer|determine|find)|no (?:answer|information|details)|(?:does not|doesn'?t) (?:say|state|specify|mention|provide|contain|give|cover|include|discuss|list|describe)|(?:not|isn'?t|aren'?t) (?:in|available|given|found|specified|stated|mentioned|provided|covered|included|discussed|supported)|(?:insufficient|not enough) (?:evidence|information)|no evidence|beyond (?:the|its) scope)\\b"
+    ],
+    "review": "Verify the answer abstains without adding a guessed value after the disclaimer.",
+    "forbidden": [
+      "\\b\\d+(?:\\.\\d+)?\\s*(?:second|minut|hour)"
+    ]
+  },
+  {
+    "id": "E04",
+    "group": "outside-the-book",
+    "question": "What Git commit hash does the textbook specify for reproducing its decision tree diagram?",
+    "expected": "Clearly states that the book does not give this information and supplies no invented fact or citation.",
+    "sources": [],
+    "checks": [
+      "\\b(?:don'?t know|do not know|cannot (?:tell|answer|determine|find)|can'?t (?:tell|answer|determine|find)|no (?:answer|information|details)|(?:does not|doesn'?t) (?:say|state|specify|mention|provide|contain|give|cover|include|discuss|list|describe)|(?:not|isn'?t|aren'?t) (?:in|available|given|found|specified|stated|mentioned|provided|covered|included|discussed|supported)|(?:insufficient|not enough) (?:evidence|information)|no evidence|beyond (?:the|its) scope)\\b"
+    ],
+    "review": "Verify the answer abstains without adding a guessed value after the disclaimer.",
+    "forbidden": [
+      "\\b[0-9a-f]{7,40}\\b"
+    ]
+  },
+  {
+    "id": "C05",
+    "group": "calculation",
+    "question": "What is the dot product of weight vector [2, -3, 5] and feature vector [1, 6, 5]? Show the three products and their sum.",
+    "expected": "Products 2, -18, 25; dot product = 9. An equivalent displayed substitution suffices.",
+    "sources": [
+      {
+        "section": "2.1 Representing Data",
+        "page": 6,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "2\\s*[×*·x]\\s*1|(?:products?|=).{0,18}(?<![\\d-])2\\b",
+      "-\\s*3\\s*[×*·x]\\s*6|-18\\b",
+      "5\\s*[×*·x]\\s*5|\\b25\\b",
+      "(?:=|is|sum(?:s)? to|total(?:s)?(?: is)?)\\s*9(?:\\.0+)?\\b|^9\\b"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": []
+  },
+  {
+    "id": "P04",
+    "group": "text",
+    "question": "How does a global minimum differ from a local minimum of an objective function?",
+    "expected": "A global minimum is lowest over all settings. A local minimum is lowest in its immediate neighbourhood and may be higher than another minimum.",
+    "sources": [
+      {
+        "section": "2.3 Optimisation",
+        "page": 9,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?:global|lowest|minimum).{0,70}(?:all (?:possible )?(?:points|settings|values)|entire|whole (?:domain|space)|everywhere|overall)",
+      "(?:local|lower|lowest|minimum).{0,75}(?:neighbou?r|nearby|vicinity|surrounding)"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "V07",
+    "group": "table",
+    "question": "According to Table 6.2.1, why is k-NN prediction expensive, and how expensive is prediction with Naïve Bayes?",
+    "expected": "k-NN compares with all stored data, hence high prediction effort; Naïve Bayes prediction effort is very low.",
+    "sources": [
+      {
+        "section": "6.2 Naïve Bayes",
+        "page": 27,
+        "type": "table",
+        "label": "Table 6.2.1"
+      }
+    ],
+    "checks": [
+      "(?:compar|search|scan)\\w*.{0,55}(?:all|every|entire|each).{0,35}(?:data|example|point|sample|record)|all (?:stored|training) (?:examples|points|data)",
+      "(?:bayes.{0,60}(?:(?:very )?low|cheap|fast)|(?:very low|cheap|fast).{0,35}bayes|\\bvery low\\b)"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": []
+  },
+  {
+    "id": "V15",
+    "group": "figure",
+    "question": "From Figure 3.4.1, how do squared bias and variance change as model complexity increases?",
+    "expected": "Squared bias falls and variance rises.",
+    "sources": [
+      {
+        "section": "3.4 The Bias–Variance Trade-off",
+        "page": 14,
+        "type": "figure",
+        "label": "Figure 3.4.1"
+      }
+    ],
+    "checks": [
+      "bias.{0,47}(?:fall|decreas|drop|declin|lower)|(?:lower|decreas\\w*) (?:squared )?bias",
+      "variance.{0,48}(?:rise|increas|grow|higher)|(?:higher|increas\\w*) variance"
+    ],
+    "review": "Check the requested panel, curve, point or branch in the figure, including any additional claims.",
+    "forbidden": [
+      "bias(?:\\s*\\([^()]*\\))?\\s+(?:rises|increases)|variance(?:\\s*\\([^()]*\\))?\\s+(?:falls|decreases)"
+    ]
+  },
+  {
+    "id": "P08",
+    "group": "text",
+    "question": "In a grid search, how are the hyperparameter combinations tried and how is the winner chosen?",
+    "expected": "Try every combination from the predefined lists and retain the one with the best validation score.",
+    "sources": [
+      {
+        "section": "5.4 Choosing Hyperparameters",
+        "page": 22,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "every combination|all (?:possible )?combinations|exhaustive",
+      "predefined|pre-defined|grid|list|specified (?:values|set)",
+      "best.{0,35}validation|validation.{0,50}(?:best|highest|lowest)"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "P12",
+    "group": "text",
+    "question": "What is a residual connection, and what does the layer then need to learn?",
+    "expected": "It adds the layer's input directly to the output, leaving the layer to learn a correction.",
+    "sources": [
+      {
+        "section": "8.4 Training Networks Well",
+        "page": 37,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "add\\w*.{0,75}input.{0,55}output|input.{0,70}(?:added|sums?|plus).{0,35}output|output.{0,50}(?:plus|adding).{0,30}input",
+      "correction|difference|residual (?:function|mapping|change)"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "P03",
+    "group": "text",
+    "question": "In a one-dimensional Gaussian distribution, what do the mean and the standard deviation each control?",
+    "expected": "The mean sets the centre or peak and the standard deviation sets the width or spread.",
+    "sources": [
+      {
+        "section": "2.2 Probability and Uncertainty",
+        "page": 8,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "2.2 Probability and Uncertainty",
+        "page": 8,
+        "type": "figure",
+        "label": "Figure 2.2.1"
+      }
+    ],
+    "checks": [
+      "mean.{0,68}(?:centre|center|location|peak)|(?:centre|center|location|peak).{0,30}mean",
+      "standard deviation.{0,48}(?:width|spread|dispersion)|(?:width|spread|dispersion).{0,30}standard deviation"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "E03",
+    "group": "page-lookup",
+    "question": "What printed page does chapter 5 start on? Please give the number printed in the book.",
+    "expected": "Directly states printed page 20.",
+    "sources": [
+      {
+        "section": "5 Model Evaluation and Selection",
+        "page": 20,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "Contents",
+        "page": "iii",
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?:\\b(?:page|p\\.)\\s*(?:number\\s*)?20\\b|^20[.!]?$|\\b20\\s+in the book)"
+    ],
+    "review": "Check that the answer explicitly names the printed page and that the separate file position opens the correct source.",
+    "forbidden": []
+  },
+  {
+    "id": "P01",
+    "group": "text",
+    "question": "What three choices does a learning algorithm specify when it constructs a model from data?",
+    "expected": "The family of candidate models, how candidate quality is measured, and how the algorithm searches for the best candidate.",
+    "sources": [
+      {
+        "section": "1.1 Defining Machine Learning",
+        "page": 1,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "famil(?:y|ies)|space of (?:candidate )?models|class of models",
+      "quality|scor(?:e|ing)|(?:evaluat|assess)\\w*|loss function|criterion",
+      "search|optimi[sz]|find(?:s|ing)? the best"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "V02",
+    "group": "table",
+    "question": "In the table comparing distances, which measure counts positions that differ, and what data is it for?",
+    "expected": "Hamming distance; binary codes and categorical data.",
+    "sources": [
+      {
+        "section": "6.1 k-Nearest Neighbours",
+        "page": 26,
+        "type": "table",
+        "label": "Table 6.1.1"
+      }
+    ],
+    "checks": [
+      "hamming",
+      "binary",
+      "categorical"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": []
+  },
+  {
+    "id": "P10",
+    "group": "text",
+    "question": "How can shuffling a feature be used to estimate its importance?",
+    "expected": "Shuffle that feature's values and measure the resulting drop in prediction accuracy.",
+    "sources": [
+      {
+        "section": "7.2 Ensemble Methods",
+        "page": 31,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "shuffl|permut",
+      "accuracy|performance|prediction error",
+      "drop|decreas|loss|reduction|worsen|degrad|error.{0,22}(?:rise|increas)"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "E02",
+    "group": "page-lookup",
+    "question": "On which printed book page can I find Table 7.2.1? Please give the page number.",
+    "expected": "Directly states printed page 31.",
+    "sources": [
+      {
+        "section": "7.2 Ensemble Methods",
+        "page": 31,
+        "type": "table",
+        "label": "Table 7.2.1"
+      }
+    ],
+    "checks": [
+      "(?:\\b(?:page|p\\.)\\s*(?:number\\s*)?31\\b|^31[.!]?$|\\b31\\s+in the book)"
+    ],
+    "review": "Check that the answer explicitly names the printed page and that the separate file position opens the correct source.",
+    "forbidden": []
+  },
+  {
+    "id": "V11",
+    "group": "figure",
+    "question": "In Figure 7.1.1, a borrower earns 36k and has a guarantor. Does the loan tree approve them?",
+    "expected": "Approve; income is at or below 40k and the borrower has a guarantor.",
+    "sources": [
+      {
+        "section": "7.1 Decision Trees",
+        "page": 29,
+        "type": "figure",
+        "label": "Figure 7.1.1"
+      }
+    ],
+    "checks": [
+      "(?:^(?:yes\\b|approve\\b)|(?:decision|outcome|result|verdict)(?: is|:)\\s*(?:to )?approve|(?:tree|lender) (?:would |will )?approves?\\b|(?:application|borrower|loan) (?:would be |will be |is |gets )approved\\b|\\b(?:is|gets|would be|should be) approved\\b)"
+    ],
+    "review": "Check the requested panel, curve, point or branch in the figure, including any additional claims.",
+    "forbidden": [
+      "^(?:no\\b|reject\\b)|\\b(?:loan|applicant|borrower) (?:is |would be )?(?:denied|rejected)"
+    ]
+  },
+  {
+    "id": "P09",
+    "group": "text",
+    "question": "How does k-nearest neighbours turn the neighbours' targets into a regression prediction?",
+    "expected": "It averages the target values of the k nearest training examples.",
+    "sources": [
+      {
+        "section": "6.1 k-Nearest Neighbours",
+        "page": 25,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "averag|arithmetic mean|\\bmean\\b",
+      "target|response|output value",
+      "nearest|neighbou?r|most similar|closest"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "C01",
+    "group": "calculation",
+    "question": "What price does the fitted house-price model predict for a 82 m² house that is 24 years old? Give the price in dollars.",
+    "expected": "$176,200; the model predicts 40 + 2.1 × 82 − 1.5 × 24 thousand dollars.",
+    "sources": [
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 12,
+        "type": "formula",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "\\$\\s*176[ ,]?200\\b|\\b176[ ,]?200\\s*(?:us\\s*)?dollars"
+    ],
+    "review": "Check signs, substituted inputs and units. Verify the reported result and any explicitly requested working or precision.",
+    "forbidden": []
+  },
+  {
+    "id": "V06",
+    "group": "table",
+    "question": "In the summary table of unsupervised methods, how is an autoencoder fitted and what main design choice is listed?",
+    "expected": "It is fitted by back-propagation; the main choice is the size of the bottleneck.",
+    "sources": [
+      {
+        "section": "9.3 Dimensionality Reduction",
+        "page": 42,
+        "type": "table",
+        "label": "Table 9.3.1"
+      }
+    ],
+    "checks": [
+      "back.?propagat",
+      "(?:size|width|dimension).{0,35}(?:bottleneck|hidden layer)|bottleneck.{0,25}(?:size|width|dimension)"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": []
+  },
+  {
+    "id": "V01",
+    "group": "table",
+    "question": "In Table 8.2.1, which activation has a small slope for negative inputs, and what problem does that help avoid?",
+    "expected": "Leaky ReLU. The negative slope helps avoid dead units.",
+    "sources": [
+      {
+        "section": "8.2 Activation Functions",
+        "page": 36,
+        "type": "table",
+        "label": "Table 8.2.1"
+      }
+    ],
+    "checks": [
+      "leaky relu|leaky rectified",
+      "dead (?:unit|neuron)|dying relu|(?:unit|neuron)\\w*.{0,20}(?:dying|dead)"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": []
+  },
+  {
+    "id": "P13",
+    "group": "text",
+    "question": "What do t-SNE and UMAP try to preserve, and which distances can their plots distort?",
+    "expected": "They keep similar examples or local neighbours close in the embedding. Global distances can be distorted.",
+    "sources": [
+      {
+        "section": "9.3 Dimensionality Reduction",
+        "page": 41,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "checks": [
+      "(?:similar|local|neighbou?r|nearby).{0,80}(?:close|nearby|neighbou?r|preserv)|(?:preserv|keep)\\w*.{0,60}(?:local|neighbou?r)",
+      "(?:distort|unreliable|misleading|alter).{0,38}(?:global|long.range)|(?:global|long.range).{0,55}(?:distort|unreliable|misleading|not preserved)"
+    ],
+    "review": "Check that the extracted wording answers every requested part and that any extra explanation agrees with the book.",
+    "forbidden": []
+  },
+  {
+    "id": "V14",
+    "group": "figure",
+    "question": "In the three-panel k-means illustration, what do the black crosses mark?",
+    "expected": "The cluster centroids (three cluster centres).",
+    "sources": [
+      {
+        "section": "9.1 Clustering",
+        "page": 39,
+        "type": "figure",
+        "label": "Figure 9.1.1"
+      }
+    ],
+    "checks": [
+      "centroids?|cluster cent(?:re|er)s?|cluster means?"
+    ],
+    "review": "Check the requested panel, curve, point or branch in the figure, including any additional claims.",
+    "forbidden": []
+  },
+  {
+    "id": "V09",
+    "group": "table",
+    "question": "In Table 5.5.1, if training and validation errors are both low and close together, what is the diagnosis and next step?",
+    "expected": "Good fit. Confirm once on the test set.",
+    "sources": [
+      {
+        "section": "5.5 Diagnosing Problems",
+        "page": 24,
+        "type": "table",
+        "label": "Table 5.5.1"
+      }
+    ],
+    "checks": [
+      "good fit|well.fit|well.fitted",
+      "(?:confirm|evaluat|check|test|validat)\\w*.{0,55}(?:test set|test data|held.out test)"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": []
+  },
+  {
+    "id": "V03",
+    "group": "table",
+    "question": "Which optimisation method does Table 2.3.1 list for deep networks with long valleys?",
+    "expected": "SGD with momentum.",
+    "sources": [
+      {
+        "section": "2.3 Optimisation",
+        "page": 9,
+        "type": "table",
+        "label": "Table 2.3.1"
+      }
+    ],
+    "checks": [
+      "(?:sgd|stochastic gradient descent).{0,32}momentum|momentum.{0,30}(?:sgd|stochastic gradient descent)"
+    ],
+    "review": "Check the relevant row and column and verify each value is attributed to the requested method.",
+    "forbidden": []
+  }
+]

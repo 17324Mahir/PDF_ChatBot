@@ -7,7 +7,8 @@ PREFIX = r"\s*[:=]?\s*(?:is\s+|was\s+|of\s+)?"
 
 
 def numeric_branch(question, field, threshold):
-    match = re.search(re.escape(field) + PREFIX + QUALIFIER + r"\s*" + VALUE, question)
+    name = r"(?:income|salary|earnings|earns?)" if field == "income" else re.escape(field)
+    match = re.search(r"\b" + name + r"\b" + PREFIX + QUALIFIER + r"\s*" + VALUE, question)
     if not match:
         return None
     qualifier, raw, unit = match.groups()
@@ -35,10 +36,17 @@ def guarantor_branch(question):
 
 def decide_loan(question, chunks):
     q = question.casefold().replace("’", "'").replace("debt-to-income ratio", "debt ratio")
-    if "income" not in q or not re.search(r"\b(?:loan|tree|approv\w*|reject\w*)\b", q):
+    if not re.search(r"\b(?:loan|tree|approv\w*|reject\w*)\b", q):
         return None
-    if re.search(r"\b(?:compare|either|both|instead|unless|not above|not below)\b", q):
+    if re.search(r"\b(?:compare|either|both|instead|unless|not above|not below|monthly|weekly|per month|per week)\b", q):
         return None
+    # A scenario supplies the branch inputs, but can still ask for an unrelated
+    # attribute such as the applicant's address or the model's training time.
+    questions = re.findall(r"(?:^|[.,;?!]\s*|\band\s+)(?:who|whose|when|where|what|which|how)\b[^?!.]*", q)
+    for part in questions:
+        if not re.search(r"\b(?:decision|outcome|verdict|leaf|branch|decid(?:e[sd]?|ing)|"
+                         r"predicts?|classif(?:y|ies)|happens?|approve[ds]?|reject(?:s|ed)?)\b", part):
+            return None
     chunk = next((c for c in chunks if c.get("tree")), None)
     if not chunk:
         return None

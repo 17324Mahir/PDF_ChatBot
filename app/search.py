@@ -21,6 +21,7 @@ from tokenizers import Tokenizer, __version__ as tokenizers_version
 from .build_cache import build_lock, file_digest
 from .ingest import BOOK
 from .page_labels import printed_page_label
+from .navigation import page_targets, target_indices
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -184,6 +185,8 @@ class Search:
         sections = [c["section"].lower() for c in self.chunks]
         self.exercises = np.array(["exercises" in section for section in sections])
         self.front_matter = np.array([section in {"contents", "title page"} for section in sections])
+        self.title_indices = tuple(i for i, section in enumerate(sections) if section == "title page")
+        self.preface = np.array([section == "preface" for section in sections])
         for index, chunk in enumerate(self.chunks):
             if chunk["label"]:
                 self.label_indices[chunk["label"].lower()] = index
@@ -209,6 +212,9 @@ class Search:
         return [self.chunks[i] for i in indices[:limit]]
 
     def _rank(self, question):
+        targets = page_targets(question)
+        if targets:
+            return tuple(target_indices(targets, self.chunks))
         # Named references scope the answer to those objects. Resolving them
         # directly also avoids losing the second reference in a comparison.
         references = REF.findall(question)
@@ -217,6 +223,14 @@ class Search:
                                    for kind, code in references)
             return tuple(self.label_indices[label] for label in labels if label in self.label_indices)
         normalized = unicodedata.normalize("NFKC", question).lower()
+        # A subtitle need not contain the word "subtitle". Preserve the reading
+        # order of the cover lines so the reader can identify their roles.
+        cover_question = re.search(
+            r"\b(?:title page|front cover|(?:book|textbook)(?:['’]s)? (?:title|subtitle)"
+            r"|(?:title|subtitle) of (?:this |the )?(?:book|textbook))\b", normalized
+        )
+        if self.title_indices and cover_question:
+            return self.title_indices
         words = list(dict.fromkeys(w for w in re.findall(r"[^\W_]+", normalized) if w not in STOP))
         dense = self.matrix @ self.encoder.encode([question])[0]
         scores = dense.astype(float)
@@ -237,6 +251,8 @@ class Search:
             if re.search(r"figure|diagram|plot|chart|tree", normalized):
                 scores[self.type_masks["figure"]] += 0.06
         scores[self.front_matter] -= 0.25
+        if re.search(r"\bpreface\b", normalized):
+            scores[self.preface] += 0.5
         return np.argsort(-scores)
 
 

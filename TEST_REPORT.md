@@ -1,5 +1,13 @@
 # Test report
 
+## Printed-page and answer regression run · 11 December 2026
+
+The local chatbot passed **50/50** frozen questions with Qwen2.5-3B-Instruct Q4_K_M, up from 22/50 before the fixes. It answered all 47 in-book questions with supporting citations and declined the three unavailable facts. The buffered and streaming routes agreed on all 50 questions. All 47 returned citations matched the printed page and opened their evidence previews. The title page is unnumbered and the preface is page ii. [Questions, expected answers and actual responses](tests/runs/book50.json)
+
+The original HTTP suite passed **25/25**, and **54/54** unit tests passed. The evaluator now accepts incidental quotation marks and the textbook’s full explanation of why Laplace smoothing prevents exactly zero probability. The 50 frozen questions and their expected answers were retained. Run the suites following the instructions in the [README](README.md#tests-and-docker).
+
+## Earlier evaluations
+
 The [performance evaluation](PERFORMANCE.md) covers the streaming and caching release. In addition to the measured streaming test, the original evaluator was rerun against the live JSON `POST /ask` endpoint. Both returned 24/25 on the same frozen questions. All tables, figures, calculations and unsupported questions passed. The original functional-build results are retained below.
 
 The same 25 questions were sent over HTTP to the running FastAPI service. The final run passed **23/25** automated answer-and-citation checks. The first run passed **18/25**. See the [original responses](tests/runs/baseline.json) and [final responses and grading details](tests/runs/final.json).

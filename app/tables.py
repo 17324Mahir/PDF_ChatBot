@@ -1,4 +1,4 @@
-"""Answer explicit single-column filters from the retrieved table's cells."""
+"""Answer explicit filters and row lookups from the retrieved table’s cells."""
 
 import re
 import unicodedata
@@ -60,24 +60,79 @@ def boolean_row(question, rows, caption):
     return None
 
 
-def table_lookup(question, chunks):
-    """Return a projection only when one table, header and explicit value fit.
+# These words introduce a table lookup without describing a cell. Keep unknown
+# nouns, numbers, units, qualifiers, and negation so they cannot silently match.
+ROW_GLUE = GRAMMAR | set(
+    "and how do does did it its they their kind type use give help problem rate call "
+    "comparison".split()
+)
+ROW_FORMS = {"avoids": "avoid", "negatives": "negative", "typically": "typical"}
 
-    Require the request to name the row key (or ask for the rows/entries). Every
-    meaningful token must be explained by that key, one header, and one value.
-    An extra constraint or an unresolved column therefore falls through.
-    """
+
+def row_terms(text):
+    text = re.sub(r"\b(positive|negative) inputs?\b", r"\1", text, flags=re.I)
+    text = re.sub(r"\bdesign choices?\b", "choice", text, flags=re.I)
+    tokens = (ROW_FORMS.get(t, t) for t in words(text))
+    return {t.removesuffix("s") if len(t) > 3 and not t.endswith(("ss", "is")) else t
+            for t in tokens if t not in ROW_GLUE}
+
+
+def matching_row(question, chunk):
+    """Return a labeled row only when the question's vocabulary singles it out."""
+    if not re.search(r"\b(table|guide|comparison|matrix)\b", question, re.I):
+        return None
+    if re.search(r"\b(not|never|except|excluding|without|or|than|fewest|highest|lowest|"
+                 r"most|least|all|more|less|how many|total|average|minimum|maximum)\b|"
+                 r"n['’]t\b|[<>=]", question, re.I):
+        return None
+    terms = row_terms(REFERENCE.sub("", question))
+    headers, *body = chunk["rows"]
+    caption = REFERENCE.sub("", chunk.get("caption", ""))
+    section = re.sub(r"^[A-Z0-9]+(?:\.\d+)*\s+", "", chunk["section"])
+    context = row_terms(caption) | row_terms(section)
+    if chunk["section"].startswith("A."):
+        context.add("appendix")
+    for header in headers:
+        context.update(row_terms(header))
+
+    # A distinctive row name or cell description must account for the
+    # remaining terms. Column names alone can match almost every row.
+    criteria = terms - context
+    if not criteria:
+        return None
+    matches = []
+    for row in body:
+        cells = [row_terms(cell) for cell in row]
+        if headers[0]:
+            supported = any(criteria <= cell for cell in cells)
+        else:
+            supported = criteria <= set.union(*cells) and bool(criteria & cells[0])
+        if supported:
+            matches.append(row)
+    if len(matches) != 1:
+        return None
+    return " | ".join(f"{header}: {cell}" if header else cell
+                      for header, cell in zip(headers, matches[0]))
+
+
+def table_lookup(question, chunks):
+    """Prefer a verified column filter, otherwise return a uniquely supported row."""
     refs = {ref.casefold() for ref in REFERENCE.findall(question)}
     if len(refs) > 1:
         return None
     query = REFERENCE.sub("", question)
     answers = []
+    row_answers = []
     for chunk in chunks:
         rows = chunk.get("rows")
         if chunk["type"] != "table" or not rows or len(rows) < 2:
             continue
         if refs and chunk["label"].casefold() != "table " + next(iter(refs)):
             continue
+
+        row_answer = matching_row(question, chunk)
+        if row_answer:
+            row_answers.append((row_answer, chunk))
 
         # A location clause may repeat the table's section title in full.
         title = re.sub(r"^[A-Z\d]+\.\d+\s+", "", chunk["section"], flags=re.I)
@@ -112,4 +167,5 @@ def table_lookup(question, chunks):
                 names = ", ".join(matches[:-1]) + " and " + matches[-1] if len(matches) > 1 else matches[0]
                 answer = f"The table lists {names} with “{value}” under “{header}”."
                 answers.append((answer, chunk))
-    return answers[0] if len(answers) == 1 else None
+    candidates = answers or row_answers
+    return candidates[0] if len(candidates) == 1 else None

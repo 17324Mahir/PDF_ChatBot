@@ -3,7 +3,7 @@ import json
 import re
 from functools import lru_cache
 
-DEFINITION = re.compile(r"^(?:Definition [\d.]+ \(([^)]+)\)|([^.!?\n]{2,75}))\.\s+(.+)$", re.S)
+DEFINITION = re.compile(r"^(?:Definition [\d.]+ \(([^.!?\n]{1,140})\)\s*|([^.!?\n]{2,75}))\.\s+(.+)$", re.S)
 DEFINITION_QUERY = re.compile(
     r"(?:define |what (?:is|are) (?:the definition of )?|what does )"
     r"(?:an? |the )?([\w -]+?)(?: mean)?[?.!]*", re.I
@@ -32,6 +32,77 @@ def exact_definition(question, chunks):
                 if re.search(r"\b" + re.escape(title) + r"\b", question, re.I) and len(requested) >= 3:
                     if requested <= set(concepts(chunk["text"])):
                         return body, chunk
+    return None
+
+
+def title_page_answer(question, chunks):
+    """Read a requested title or subtitle from the title page in reading order."""
+    if len(chunks) < 2 or any(c["section"] != "Title page" for c in chunks):
+        return None
+    words = set(re.findall(r"\w+", question.casefold()))
+    # Other named works and requests for authors, dates or additional metadata
+    # must not be answered with the current textbook's title or subtitle.
+    title = set(re.findall(r"\w+", chunks[0]["text"].casefold()))
+    wording = set("what which is the a an of on in its this book s textbook title subtitle page front cover "
+                  "printed written given shown appears beneath below under please give tell me".split())
+    if words - title - wording:
+        return None
+    wants_title = bool(re.search(r"\btitle\b(?! page)", question, re.I))
+    wants_subtitle = "subtitle" in words
+    if wants_title == wants_subtitle:
+        return None
+    chunk = chunks[1] if wants_subtitle else chunks[0]
+    return chunk["text"], chunk
+
+
+def named_entry(chunk):
+    if chunk["type"] != "text" or "exercises" in chunk["section"].casefold():
+        return None
+    entry = DEFINITION.match(chunk["text"])
+    if not entry:
+        return None
+    # Ordinary full sentences can also end in a period. A glossary heading
+    # is either explicitly numbered or a short term followed by its definition.
+    if not entry[1] and (len(entry[2].split()) > 5 or
+                         re.search(r"\b(?:is|are|was|were|can|should|has|have)\b", entry[2], re.I)):
+        return None
+    return entry
+
+
+def passage_lookup(question, chunks):
+    """A focused question with a top-ranked book entry to check for an answer."""
+    if not chunks or not named_entry(chunks[0]):
+        return False
+    requested = set(concepts(question))
+    support = set(concepts(chunks[0]["text"] + " " + chunks[0]["section"]))
+    return len(requested & support) >= 2 and len(requested & support) >= len(requested) / 2
+
+
+def grounded_passage(question, chunks):
+    """Return a verbatim book entry when the question names and describes it."""
+    cover = title_page_answer(question, chunks)
+    if cover:
+        return cover
+    if not passage_lookup(question, chunks):
+        return None
+    chunk = chunks[0]
+    entry = named_entry(chunk)
+    wording = question
+    # A functional definition may describe what a method "returns" while the
+    # question asks how it "turns X into Y". Preserve both X and Y as checks.
+    if re.search(r"\b(?:returns?|produces?|converts?|maps?)\b", entry[3], re.I):
+        wording = re.sub(r"\b(?:turns?|converts?|transforms?)\b(?=[^?.!]*\binto\b)", "", wording, flags=re.I)
+    requested = set(concepts(wording))
+    vocabulary = set(concepts(chunk["text"]))
+    # Match a deverbal noun to its verb only if that verb is in this entry,
+    # e.g. "prediction" in the question and "predicts" in the definition.
+    requested = {term[:-3] if term.endswith("ion") and term[:-3] in vocabulary else term for term in requested}
+    heading = set(concepts(entry[1] or entry[2]))
+    # Direct extraction requires the actual topic AND the requested details.
+    # Let the model check paraphrases, numerical conditions and comparisons.
+    if (heading and heading <= requested and requested <= vocabulary
+            and not re.search(r"\d|\b(?:not|except|only|compare|difference|why|how many|how much)\b", question, re.I)):
+        return entry[3], chunk
     return None
 
 

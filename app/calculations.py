@@ -189,6 +189,29 @@ def house(question, evidence):
     return "\n".join(prices)
 
 
+DECIMAL_WORDS = "zero one two three four five six seven eight nine".split()
+DECIMAL_REQUEST = re.compile(
+    rf"\b({'|'.join(DECIMAL_WORDS)}|[0-9])[- ]decimal(?: places?| points?|s)?\b"
+)
+WHOLE_PERCENT = re.compile(r"\b(?:whole percent(?:age)?|nearest percent(?:age)?)\b")
+
+
+def format_probability(value, question, default_percent):
+    whole = WHOLE_PERCENT.search(question)
+    decimal = DECIMAL_REQUEST.search(question)
+    places = None
+    if whole:
+        places = 0
+    elif decimal:
+        places = int(decimal[1]) if decimal[1].isdigit() else DECIMAL_WORDS.index(decimal[1])
+    percent = default_percent or whole or re.search(r"\bas (?:a )?percent(?:age)?\b|\bwhat percentage\b", question)
+    if re.search(r"\bas (?:a )?decimal\b", question):
+        percent = False
+    if percent:
+        return f"{value:.{places if places is not None else 2}%}"
+    return f"{value:.{places}f}" if places is not None else f"{value:.6g}"
+
+
 def sigmoid(question, evidence):
     if "sigmoid" not in question or "sigmoid" not in evidence:
         return None
@@ -201,12 +224,12 @@ def sigmoid(question, evidence):
         z = number(labelled(r"\bz|score|logit|input"), question)
     if z is None:
         z = number(rf"sigmoid\s+(?:at|of|for)\s+({NUMBER})", question)
-    if z is None or len(re.findall(NUMBER, question)) != 1:
+    if z is None or len(re.findall(NUMBER, DECIMAL_REQUEST.sub("", question))) != 1:
         return None
     # Both branches compute 1 / (1 + exp(-z)) without overflowing on large logits.
     exp = math.exp(-abs(z))
     result = 1 / (1 + exp) if z >= 0 else exp / (1 + exp)
-    return f"σ({z:g}) = 1 / (1 + exp(−({z:g}))) ≈ {result:.6g}."
+    return f"σ({z:g}) = 1 / (1 + exp(−({z:g}))) ≈ {format_probability(result, question, False)}."
 
 
 def gradient_step(question, evidence):
@@ -258,7 +281,7 @@ def medical_test(question, evidence):
             rates[i] = value
             supplied_rates += 1
             remainder = re.sub(pattern, "", remainder, count=1)
-    if re.search(NUMBER, remainder):
+    if re.search(NUMBER, DECIMAL_REQUEST.sub("", remainder)):
         return None
     if supplied_rates < 3 and not re.search(r"medical[ -]test|book|example|exercise", question):
         return None
@@ -269,7 +292,7 @@ def medical_test(question, evidence):
         return "The positive-test probability is zero, so the conditional probability given a positive test is undefined."
     return (f"P(disease | positive) = ({prior:g} × {sensitivity:g}) / "
             f"[({prior:g} × {sensitivity:g}) + ((1 − {prior:g}) × {fpr:g})] "
-            f"= {true_positive:g} / {positive:g} ≈ {true_positive / positive:.2%}.")
+            f"= {true_positive:g} / {positive:g} ≈ {format_probability(true_positive / positive, question, True)}.")
 
 
 def classification_metrics(question, evidence):
@@ -308,9 +331,104 @@ def classification_metrics(question, evidence):
             numerator, denominator = values[0], sum(values)
             first, second = names[name]
             formula = f"{first} / ({first} + {second})"
-        ratio = f"{numerator / denominator:.2%}" if denominator else "undefined (zero denominator)"
+        ratio = format_probability(numerator / denominator, question, True) if denominator else "undefined (zero denominator)"
         results.append(f"{name.capitalize()} = {formula} = {numerator}/{denominator} = {ratio}.")
     return " ".join(results)
+
+
+VALUE_LIST = rf"{NUMBER}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+){NUMBER})*"
+VECTOR = r"\[[^\[\]]*\]|\([^()]*\)"
+
+
+def parse_values(text):
+    if text.startswith(("[", "(")):
+        text = text[1:-1].strip()
+    if not re.fullmatch(VALUE_LIST, text):
+        return []
+    values = [float(n) for n in re.findall(NUMBER, text)]
+    return values if all(math.isfinite(x) for x in values) else []
+
+
+def supplied_values(question, introducer):
+    """Accept one complete numeric list explicitly introduced as the inputs."""
+    match = re.search(rf"(?:{introducer})\s*(?P<values>{VECTOR}|{VALUE_LIST})", question)
+    if not match:
+        return []
+    tail = question[match.end():]
+    if re.match(r"\s*(?:[,/×*]|and\s+(?:another|unknown|missing|[a-z]\b))|^[\w]", tail):
+        return []
+    if re.search(NUMBER, question[:match.start()] + tail):
+        return []
+    return parse_values(match["values"])
+
+
+def dot_product(question, evidence):
+    if "dot product" not in question or "multiplying their corresponding entries and adding" not in evidence:
+        return None
+    operands = re.findall(VECTOR, question)
+    if len(operands) != 2 or re.search(NUMBER, re.sub(VECTOR, "", question)):
+        return None
+    left, right = map(parse_values, operands)
+    if not left or len(left) != len(right):
+        return None
+    products = [a * b for a, b in zip(left, right)]
+    result = sum(products)
+    if math.isfinite(result):
+        terms = " + ".join(f"({a:g} × {b:g})" for a, b in zip(left, right))
+        evaluated = " + ".join(f"({p:g})" for p in products)
+        return f"Dot product = {terms} = {evaluated} = {result:g}."
+
+
+def mean_squared_error(question, evidence):
+    if not re.search(r"\b(?:mean squared error|mse)\b", question) or "average of the squared residuals" not in evidence:
+        return None
+    if re.search(r"\b(?:weighted|root|rmse)\b", question):
+        return None
+    values = supplied_values(question, r"\bresiduals?\b(?: (?:for|of) [\w ]+? (?=are|were))?\s*(?:are|were|of|=|:)?")
+    if values:
+        result = sum(v * v for v in values) / len(values)
+        if math.isfinite(result):
+            terms = " + ".join(f"({v:g})²" for v in values)
+            return f"Mean squared error = ({terms}) / {len(values)} = {result:g}."
+
+
+def relu_outputs(question, evidence):
+    if not re.search(r"\b(?:relu|rectified linear unit)\b", question):
+        return None
+    if "outputs its input unchanged when it is positive and zero otherwise" not in evidence:
+        return None
+    if re.search(r"\b(?:leaky|slope|gradient|derivative|tanh|sigmoid|weighted|bias)\b", question):
+        return None
+    values = supplied_values(
+        question, r"\b(?:feed|inputs?\s*(?:are|of|is|=|:)?|relu\s*(?:of|at|on)?|appl(?:y|ied) relu to)"
+    )
+    if values:
+        return ", ".join(f"ReLU({value:g}) = {max(0, value):g}" for value in values) + "."
+
+
+def information_gain(question, evidence):
+    if "information gain" not in question or "minus the size-weighted average impurity" not in evidence:
+        return None
+    parent_pattern = rf"\bparent(?: node| group)?(?: has| with)? (entropy|impurity)\s*(?:is|of|=|:)?\s*({NUMBER})"
+    parent = re.search(parent_pattern, question)
+    if not parent:
+        return None
+    child_pattern = rf"(?<![\w.+-])(\d+) (?:examples|observations|samples|instances|items)\s*(?:,?\s*(?:and|with))?\s*{parent[1]}\s*(?:is|of|=|:)?\s*({NUMBER})"
+    children = re.findall(child_pattern, question)
+    if len(children) < 2 or re.search(NUMBER, re.sub(child_pattern, "", re.sub(parent_pattern, "", question))):
+        return None
+    groups = [(int(n), float(impurity)) for n, impurity in children]
+    parent_impurity = float(parent[2])
+    if parent_impurity < 0 or not math.isfinite(parent_impurity):
+        return None
+    if any(n <= 0 or impurity < 0 or not math.isfinite(impurity) for n, impurity in groups):
+        return None
+    total = sum(n for n, _ in groups)
+    gain = parent_impurity - sum(n / total * impurity for n, impurity in groups)
+    if math.isfinite(gain):
+        weighted = " + ".join(f"{n}/{total} × {impurity:g}" for n, impurity in groups)
+        units = " bits" if "bit" in question else ""
+        return f"Information gain = {parent_impurity:g} − ({weighted}) = {gain:g}{units}."
 
 
 def calculate(question, chunks):
@@ -318,7 +436,8 @@ def calculate(question, chunks):
     question = normalize(question)
     for chunk in chunks:
         evidence = normalize(chunk["text"])
-        for solver in (house, sigmoid, gradient_step, medical_test, classification_metrics):
+        for solver in (house, sigmoid, gradient_step, medical_test, classification_metrics,
+                       dot_product, mean_squared_error, relu_outputs, information_gain):
             working = solver(question, evidence)
             if working:
                 return working, chunk

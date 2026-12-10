@@ -1,0 +1,799 @@
+{
+  "test_date": "2026-12-11",
+  "model": "Qwen2.5-3B-Instruct Q4_K_M (llama.cpp)",
+  "book50": {
+    "passed": 50,
+    "total": 50,
+    "baseline_passed": 22,
+    "answerable": 47,
+    "appropriate_refusals": 3,
+    "matching_buffered_and_streamed_answers": 50,
+    "verified_printed_labels_and_previews": 47
+  },
+  "original_suite": {
+    "passed": 25,
+    "total": 25
+  },
+  "unit_tests": {
+    "passed": 54,
+    "total": 54
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "question": "What price does the fitted house-price model predict for a 82 m² house that is 24 years old? Give the price in dollars.",
+      "expected": "$176,200; the model predicts 40 + 2.1 × 82 − 1.5 × 24 thousand dollars.",
+      "answer": "40 + (2.1 × 82) + (-1.5 × 24) = 176.2 thousand dollars. The predicted price is $176,200.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 12,
+          "pdf_page": 16,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C02",
+      "question": "Take one gradient descent step with old weight -3, learning rate 0.25 and gradient 3. What weight do we get?",
+      "expected": "-3.75 (old weight − learning rate × gradient).",
+      "answer": "New weight = old weight − learning rate × gradient = -3 − (0.25 × 3) = -3.75.",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 9,
+          "pdf_page": 13,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C03",
+      "question": "A logistic regression model returns a score z = -1.5. Apply the sigmoid. What probability would you report to two decimal places?",
+      "expected": "0.18 (unrounded 0.182426); an equivalent percentage is acceptable.",
+      "answer": "σ(-1.5) = 1 / (1 + exp(−(-1.5))) ≈ 0.18.",
+      "sources": [
+        {
+          "section": "4.1 Logistic Regression",
+          "page": 16,
+          "pdf_page": 20,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C04",
+      "question": "A classifier produced 21 true positives and 4 false negatives. What is its recall as a percentage, rounded to one decimal?",
+      "expected": "21 / (21 + 4) = 84.0%.",
+      "answer": "Recall = TP / (TP + FN) = 21/25 = 84.0%.",
+      "sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 22,
+          "pdf_page": 26,
+          "type": "table",
+          "label": "Table 5.3.2"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C05",
+      "question": "What is the dot product of weight vector [2, -3, 5] and feature vector [1, 6, 5]? Show the three products and their sum.",
+      "expected": "Products 2, -18, 25; dot product = 9. An equivalent displayed substitution suffices.",
+      "answer": "Dot product = (2 × 1) + (-3 × 6) + (5 × 5) = (2) + (-18) + (25) = 9.",
+      "sources": [
+        {
+          "section": "2.1 Representing Data",
+          "page": 6,
+          "pdf_page": 10,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C06",
+      "question": "The residuals for my three predictions are -2, 5 and -5. What is their mean squared error? Show the calculation.",
+      "expected": "(4 + 25 + 25) / 3 = 18.",
+      "answer": "Mean squared error = ((-2)² + (5)² + (-5)²) / 3 = 18.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 11,
+          "pdf_page": 15,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C07",
+      "question": "Use Figure 7.1.1: my income is exactly $40,000, I have a guarantor, and my debt ratio is 0.6. Would the loan tree approve me? Which test decides it?",
+      "expected": "Approve. Exactly $40,000 follows the no branch of 'income above 40k?', then the guarantor's presence gives approval.",
+      "answer": "Approve. Income above 40000? no. Has a guarantor? yes.",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 29,
+          "pdf_page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C08",
+      "question": "I feed -2 and 3 separately into the ReLU activation. What are the two outputs in that order?",
+      "expected": "0 and 3, respectively.",
+      "answer": "ReLU(-2) = 0, ReLU(3) = 3.",
+      "sources": [
+        {
+          "section": "8.2 Activation Functions",
+          "page": 35,
+          "pdf_page": 39,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C09",
+      "question": "In a population with disease prevalence 6%, a test has sensitivity 85% and a false-positive rate of 12%. Use Bayes' theorem to find the probability of disease after a positive result, rounded to a whole percent.",
+      "expected": "31% (31.1355% before rounding).",
+      "answer": "P(disease | positive) = (0.06 × 0.85) / [(0.06 × 0.85) + ((1 − 0.06) × 0.12)] = 0.051 / 0.1638 ≈ 31%.",
+      "sources": [
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 7,
+          "pdf_page": 11,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "C10",
+      "question": "A decision-tree split has parent entropy 1 bit. One child has 20 examples and entropy 0.25; the other has 80 examples and entropy 0.75. What is the information gain in bits?",
+      "expected": "0.35 bits = 1 − (20/100 × 0.25 + 80/100 × 0.75).",
+      "answer": "Information gain = 1 − (20/100 × 0.25 + 80/100 × 0.75) = 0.35 bits.",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 30,
+          "pdf_page": 34,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "E01",
+      "question": "On which printed book page can I find Figure 8.1.1? Please give the page number.",
+      "expected": "Directly states printed page 35.",
+      "answer": "Figure 8.1.1 is on printed page 35 (PDF page 39).",
+      "sources": [
+        {
+          "section": "8.1 From Neurons to Networks",
+          "page": 35,
+          "pdf_page": 39,
+          "type": "figure",
+          "label": "Figure 8.1.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "E02",
+      "question": "On which printed book page can I find Table 7.2.1? Please give the page number.",
+      "expected": "Directly states printed page 31.",
+      "answer": "Table 7.2.1 is on printed page 31 (PDF page 35).",
+      "sources": [
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 31,
+          "pdf_page": 35,
+          "type": "table",
+          "label": "Table 7.2.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "E03",
+      "question": "What printed page does chapter 5 start on? Please give the number printed in the book.",
+      "expected": "Directly states printed page 20.",
+      "answer": "Chapter 5 starts on printed page 20 (PDF page 24).",
+      "sources": [
+        {
+          "section": "5 Model Evaluation and Selection",
+          "page": 20,
+          "pdf_page": 24,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "E04",
+      "question": "What Git commit hash does the textbook specify for reproducing its decision tree diagram?",
+      "expected": "Clearly states that the book does not give this information and supplies no invented fact or citation.",
+      "answer": "I don't know. The book does not provide enough information to answer that question.",
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "E05",
+      "question": "What was the exact wall-clock training time in seconds for the neural network in Figure 8.1.1?",
+      "expected": "Clearly states that the book does not give this information and supplies no invented fact or citation.",
+      "answer": "I don't know. The book does not provide enough information to answer that question.",
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "E06",
+      "question": "What random seed does the book report for generating the toy house-price dataset?",
+      "expected": "Clearly states that the book does not give this information and supplies no invented fact or citation.",
+      "answer": "I don't know. The book does not provide enough information to answer that question.",
+      "sources": [],
+      "passed": true
+    },
+    {
+      "id": "P01",
+      "question": "What three choices does a learning algorithm specify when it constructs a model from data?",
+      "expected": "The family of candidate models, how candidate quality is measured, and how the algorithm searches for the best candidate.",
+      "answer": "Learning algorithm. A learning algorithm is the procedure that constructs a model from data. It specifies which family of models is considered, how the quality of a candidate model is measured, and how the best candidate is searched for.",
+      "sources": [
+        {
+          "section": "1.1 Defining Machine Learning",
+          "page": 1,
+          "pdf_page": 5,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P02",
+      "question": "What is the hypothesis space of a learning algorithm?",
+      "expected": "The set of candidate models the algorithm can choose among.",
+      "answer": "The hypothesis space is the complete set of candidate models a learning algorithm is allowed to choose from—for instance, all straight lines, or all decision trees up to a given depth. Its richness determines what patterns the algorithm is capable of representing.",
+      "sources": [
+        {
+          "section": "1.4 Learning and Generalisation",
+          "page": 3,
+          "pdf_page": 7,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P03",
+      "question": "In a one-dimensional Gaussian distribution, what do the mean and the standard deviation each control?",
+      "expected": "The mean sets the centre or peak and the standard deviation sets the width or spread.",
+      "answer": "Definition 2.2.2 (Gaussian (normal) distribution). The Gaussian distribution is the symmetric, bell-shaped distribution fully described by its mean, which sets the location of the peak, and its standard deviation, which sets its width. In several dimensions its contours are ellipses whose shape is set by the covariance matrix (Figure 2.2.1). It arises naturally whenever many small, independent effects add together.",
+      "sources": [
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 8,
+          "pdf_page": 12,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P04",
+      "question": "How does a global minimum differ from a local minimum of an objective function?",
+      "expected": "A global minimum is lowest over all settings. A local minimum is lowest in its immediate neighbourhood and may be higher than another minimum.",
+      "answer": "Local and global minimum. A global minimum is the lowest point of the objective over all possible settings. A local minimum is a point lower than all its immediate neighbours but not necessarily the lowest overall. Non-convex objectives may have many local minima.",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 9,
+          "pdf_page": 13,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P05",
+      "question": "How do basis functions let a linear regression model describe curves?",
+      "expected": "They add transformed features such as powers as new inputs. The model can be curved in the original inputs while remaining linear in the weights.",
+      "answer": "Basis functions. Basis functions are fixed transformations of the original features—such as squares, cubes or smooth bumps—added as new columns so that a linear model can describe curved relationships. The model remains linear in its weights, so it is fitted in exactly the same way.",
+      "sources": [
+        {
+          "section": "3.3 Flexibility, Underfitting and Overfitting",
+          "page": 12,
+          "pdf_page": 16,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P06",
+      "question": "For a well-calibrated classifier, what should happen among cases given a 70% probability of being positive?",
+      "expected": "About 70% of those cases actually belong to the positive class.",
+      "answer": "Calibration. A classifier is well calibrated if its stated probabilities match observed frequencies: among all cases to which it assigns a 70% probability, about 70% actually belong to the positive class. Calibration matters whenever probabilities, not just decisions, are used downstream.",
+      "sources": [
+        {
+          "section": "4.2 Training a Classifier",
+          "page": 17,
+          "pdf_page": 21,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P07",
+      "question": "In early stopping, what determines when training ends and which model is kept?",
+      "expected": "Stop when validation performance stops improving and retain the best model seen on validation.",
+      "answer": "Early stopping. Early stopping halts iterative training at the point where validation error stops improving and keeps the best model seen so far. It is a simple and highly effective way to prevent overfitting (Figure 5.5.1).",
+      "sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 23,
+          "pdf_page": 27,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P08",
+      "question": "In a grid search, how are the hyperparameter combinations tried and how is the winner chosen?",
+      "expected": "Try every combination from the predefined lists and retain the one with the best validation score.",
+      "answer": "Grid search. Grid search tries every combination of hyperparameter values from a predefined list and keeps the one with the best validation score. It is simple but becomes very expensive as the number of hyperparameters grows.",
+      "sources": [
+        {
+          "section": "5.4 Choosing Hyperparameters",
+          "page": 22,
+          "pdf_page": 26,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P09",
+      "question": "How does k-nearest neighbours turn the neighbours' targets into a regression prediction?",
+      "expected": "It averages the target values of the k nearest training examples.",
+      "answer": "k-nearest neighbours (k-NN) is a method that predicts the target of a new example by finding the k training examples most similar to it. For classification it returns the most common class among those neighbours; for regression it returns the average of their targets.",
+      "sources": [
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 25,
+          "pdf_page": 29,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P10",
+      "question": "How can shuffling a feature be used to estimate its importance?",
+      "expected": "Shuffle that feature's values and measure the resulting drop in prediction accuracy.",
+      "answer": "Feature importance. Feature importance is a score indicating how much each feature contributes to a model’s predictions, for example by how much it reduces impurity across all the splits in which it is used, or by how much accuracy drops when its values are randomly shuffled.",
+      "sources": [
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 31,
+          "pdf_page": 35,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P11",
+      "question": "What makes a training example out-of-bag for a particular bootstrap sample?",
+      "expected": "It was never drawn when constructing that bootstrap sample by sampling the original data with replacement.",
+      "answer": "Bootstrap sample. A bootstrap sample is a new dataset of the same size as the original, created by drawing examples at random with replacement. Some examples appear several times and about a third do not appear at all; these are called out-of-bag examples.",
+      "sources": [
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 30,
+          "pdf_page": 34,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P12",
+      "question": "What is a residual connection, and what does the layer then need to learn?",
+      "expected": "It adds the layer's input directly to the output, leaving the layer to learn a correction.",
+      "answer": "Residual connection. A residual (or skip) connection adds a layer’s input directly to its output, so that the layer only needs to learn a correction. Residual connections make it possible to train networks with hundreds of layers.",
+      "sources": [
+        {
+          "section": "8.4 Training Networks Well",
+          "page": 37,
+          "pdf_page": 41,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P13",
+      "question": "What do t-SNE and UMAP try to preserve, and which distances can their plots distort?",
+      "expected": "They keep similar examples or local neighbours close in the embedding. Global distances can be distorted.",
+      "answer": "Nonlinear embedding. A nonlinear embedding, produced by methods such as t-SNE and UMAP, maps high-dimensional data to two or three dimensions while trying to keep similar examples close together. These methods are excellent for visualising clusters but distort global distances, so they are used for exploration rather than as model inputs.",
+      "sources": [
+        {
+          "section": "9.3 Dimensionality Reduction",
+          "page": 41,
+          "pdf_page": 45,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P14",
+      "question": "What task is an autoencoder trained to perform, and why does it use a narrow hidden layer?",
+      "expected": "It reconstructs its input at the output. The bottleneck forces it to learn a compact representation.",
+      "answer": "Autoencoder. An autoencoder is a neural network trained to reproduce its input at its output after squeezing it through a narrow hidden layer. The narrow layer learns a compact, nonlinear representation of the data, making autoencoders a flexible generalisation of PCA.",
+      "sources": [
+        {
+          "section": "9.3 Dimensionality Reduction",
+          "page": 42,
+          "pdf_page": 46,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P15",
+      "question": "What prerequisites does the preface say a reader needs?",
+      "expected": "School-level arithmetic and curiosity.",
+      "answer": "Prerequisites. None beyond school-level arithmetic and curiosity. Readers who later want the full mathematical treatment will find suggestions in the appendix.",
+      "sources": [
+        {
+          "section": "Preface",
+          "page": "ii",
+          "pdf_page": 2,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "P16",
+      "question": "What subtitle is printed beneath Machine Learning Essentials on the title page?",
+      "expected": "Theory, Algorithms, and Practice.",
+      "answer": "Theory, Algorithms, and Practice",
+      "sources": [
+        {
+          "section": "Title page",
+          "page": null,
+          "pdf_page": 1,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V01",
+      "question": "In Table 8.2.1, which activation has a small slope for negative inputs, and what problem does that help avoid?",
+      "expected": "Leaky ReLU. The negative slope helps avoid dead units.",
+      "answer": "Name: Leaky ReLU | Output range: all values | Typical role and notes: small slope for negatives avoids “dead” units",
+      "sources": [
+        {
+          "section": "8.2 Activation Functions",
+          "page": 36,
+          "pdf_page": 40,
+          "type": "table",
+          "label": "Table 8.2.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V02",
+      "question": "In the table comparing distances, which measure counts positions that differ, and what data is it for?",
+      "expected": "Hamming distance; binary codes and categorical data.",
+      "answer": "Distance: Hamming | Idea: number of positions that differ | Typical use: binary codes, categorical data",
+      "sources": [
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 26,
+          "pdf_page": 30,
+          "type": "table",
+          "label": "Table 6.1.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V03",
+      "question": "Which optimisation method does Table 2.3.1 list for deep networks with long valleys?",
+      "expected": "SGD with momentum.",
+      "answer": "Method: SGD with momentum | Cost per step: small batch | Stability: smoother | Typical use: deep networks, long valleys",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 9,
+          "pdf_page": 13,
+          "type": "table",
+          "label": "Table 2.3.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V04",
+      "question": "Compare the weight penalties for ridge and lasso in the regularisation table.",
+      "expected": "Ridge penalises the sum of squared weights, lasso the sum of their absolute values.",
+      "answer": "Penalty on weights | Ordinary least squares: none | Ridge: sum of squares | Lasso: sum of absolute values Sets weights exactly to zero | Ordinary least squares: no | Ridge: no | Lasso: yes",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 14,
+          "pdf_page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V05",
+      "question": "What training signal and goal does Table 1.3.1 give for self-supervised learning?",
+      "expected": "Labels are derived from the data itself; the goal is to learn reusable representations.",
+      "answer": "Paradigm: Self-supervised | Training signal: Labels derived from the data itself | Typical goal: Learn reusable representations | Example algorithms: Masked-word prediction, contrastive learning",
+      "sources": [
+        {
+          "section": "1.3 Types of Learning",
+          "page": 3,
+          "pdf_page": 7,
+          "type": "table",
+          "label": "Table 1.3.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V06",
+      "question": "In the summary table of unsupervised methods, how is an autoencoder fitted and what main design choice is listed?",
+      "expected": "It is fitted by back-propagation; the main choice is the size of the bottleneck.",
+      "answer": "Method: Autoencoder | Output: learned compact code | How it is fitted: back-propagation | Main choice: size of the bottleneck",
+      "sources": [
+        {
+          "section": "9.3 Dimensionality Reduction",
+          "page": 42,
+          "pdf_page": 46,
+          "type": "table",
+          "label": "Table 9.3.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V07",
+      "question": "According to Table 6.2.1, why is k-NN prediction expensive, and how expensive is prediction with Naïve Bayes?",
+      "expected": "k-NN compares with all stored data, hence high prediction effort; Naïve Bayes prediction effort is very low.",
+      "answer": "Prediction effort | k-NN: high (compares with all data) | Naïve Bayes: very low",
+      "sources": [
+        {
+          "section": "6.2 Naïve Bayes",
+          "page": 27,
+          "pdf_page": 31,
+          "type": "table",
+          "label": "Table 6.2.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V08",
+      "question": "What kind of base trees do bagging and gradient boosting typically use in the comparison table?",
+      "expected": "Bagging/random forests use deep trees and gradient boosting uses shallow trees.",
+      "answer": "Typical base learner | Bagging / random forest: deep trees | Gradient boosting: shallow trees",
+      "sources": [
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 31,
+          "pdf_page": 35,
+          "type": "table",
+          "label": "Table 7.2.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V09",
+      "question": "In Table 5.5.1, if training and validation errors are both low and close together, what is the diagnosis and next step?",
+      "expected": "Good fit. Confirm once on the test set.",
+      "answer": "Training error: Low | Validation error: Low and close | Diagnosis: Good fit | Remedies: confirm once on the test set",
+      "sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 24,
+          "pdf_page": 28,
+          "type": "table",
+          "label": "Table 5.5.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V10",
+      "question": "Which algorithm does the appendix guide call a robust default for tables, and how does it rate its interpretability?",
+      "expected": "Random forest; medium interpretability.",
+      "answer": "Algorithm: Random forest | Interpretability: medium | Needs scaling: no | Scales to big data: yes | Best suited for: robust default for tables",
+      "sources": [
+        {
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 43,
+          "pdf_page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V11",
+      "question": "In Figure 7.1.1, a borrower earns 36k and has a guarantor. Does the loan tree approve them?",
+      "expected": "Approve; income is at or below 40k and the borrower has a guarantor.",
+      "answer": "Approve. Income above 40000? no. Has a guarantor? yes.",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 29,
+          "pdf_page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V12",
+      "question": "What does the dashed diagonal in the ROC figure represent?",
+      "expected": "Random guessing / chance-level classification.",
+      "answer": "The ROC plot puts false positive rate on the horizontal axis and true positive rate on the vertical axis. The orange k-nearest neighbours curve (k-NN, k = 15, AUC = 0.95) is nearer the top-left than the blue logistic regression curve (AUC = 0.86). The dashed diagonal represents random guessing.",
+      "sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 23,
+          "pdf_page": 27,
+          "type": "figure",
+          "label": "Figure 5.3.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V13",
+      "question": "In Figure 6.1.1, what is k in the middle panel, and what does its boundary look like?",
+      "expected": "k = 15, with a smoother curved boundary following the crescent pattern.",
+      "answer": "Left: k = 1 gives a jagged, irregular boundary that chases individual points, overfitting the two interleaved crescents. Middle: k = 15 gives a smoother curved boundary following the crescent pattern. Right: k = 75 yields an overly simple, oversmoothed boundary and underfits.",
+      "sources": [
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 25,
+          "pdf_page": 29,
+          "type": "figure",
+          "label": "Figure 6.1.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V14",
+      "question": "In the three-panel k-means illustration, what do the black crosses mark?",
+      "expected": "The cluster centroids (three cluster centres).",
+      "answer": "Three panels show k-means after 1, 2 and 10 iterations. Black crosses mark the three centroids and coloured points indicate cluster membership. Centroids start poorly positioned, move closer to their groups after round 2 and settle near the centres of the upper, lower-left and lower-right groups by round 10.",
+      "sources": [
+        {
+          "section": "9.1 Clustering",
+          "page": 39,
+          "pdf_page": 43,
+          "type": "figure",
+          "label": "Figure 9.1.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V15",
+      "question": "From Figure 3.4.1, how do squared bias and variance change as model complexity increases?",
+      "expected": "Squared bias falls and variance rises.",
+      "answer": "Horizontal axis: increasing model complexity. Vertical axis: error. Squared bias (blue) falls, variance (orange) rises, and irreducible noise is a horizontal dotted line. Expected test error (red) is U-shaped and lowest at the intermediate complexity marked sweet spot. Figure 3.4.1. As complexity grows, bias falls and variance rises. Error on new data is lowest in between.",
+      "sources": [
+        {
+          "section": "3.4 The Bias–Variance Trade-off",
+          "page": 14,
+          "pdf_page": 18,
+          "type": "figure",
+          "label": "Figure 3.4.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V16",
+      "question": "Roughly which epoch does the learning-curve figure mark for early stopping, and which loss curve is near its minimum there?",
+      "expected": "Around epoch 75; the validation-loss curve is near its minimum.",
+      "answer": "The x axis is training epoch and the y axis is loss. Blue training loss continues decreasing; orange validation loss bottoms out around epoch 75 and then slowly rises. A dashed vertical line marks early stopping near the validation minimum, before the gap widens.",
+      "sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 23,
+          "pdf_page": 27,
+          "type": "figure",
+          "label": "Figure 5.5.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V17",
+      "question": "On the probability map in Figure 4.1.1, which colour denotes higher class-1 probability and what probability does the black boundary represent?",
+      "expected": "Red denotes the higher class-1 probabilities; the decision boundary marks probability 0.5.",
+      "answer": "Left: the sigmoid sigma(z) = 1/(1+exp(-z)) is an increasing S-curve through (0, 0.5), approaching 0 at negative scores and 1 at positive scores. Right: the red region has higher class-1 probabilities and the blue region lower probabilities. A straight diagonal black line marks probability 0.5, the decision boundary. Figure 4.1.1. Left: the sigmoid function. Right: probability of class 1 predicted by logistic regression on two groups of points; the black line is the decision boundary at probability one half.",
+      "sources": [
+        {
+          "section": "4.1 Logistic Regression",
+          "page": 17,
+          "pdf_page": 21,
+          "type": "figure",
+          "label": "Figure 4.1.1"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "V18",
+      "question": "In the Gaussian density-contour diagram, do the contours slope upward or downward from left to right and what correlation is shown?",
+      "expected": "They slope upward from left to right; the correlation is positive, rho = 0.7.",
+      "answer": "Right: the elliptical density contours tilt upwards from left to right, showing positive correlation, rho = 0.7, between x1 and x2.",
+      "sources": [
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 8,
+          "pdf_page": 12,
+          "type": "figure",
+          "label": "Figure 2.2.1"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

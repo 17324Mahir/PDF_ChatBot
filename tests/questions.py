@@ -59,8 +59,12 @@ CASES = (
         "A small pseudo-count gives the unseen value nonzero probability in that class.",
         (Source(bayes, 27, "text"),),
         (r"pseudo.?count|imaginary count|(?:add|small|artificial|positive|extra).{0,24}(?:count|one|1)",
-         r"non.?zero|(?:prevent|avoid|instead of|rather than|not|no longer).{0,60}zero|positive probability"),
+         r"non.?zero|(?:prevent|avoid|instead of|rather than|not|no longer).{0,60}zero|positive probability"
+         r"|prevents? (?:an? (?:feature )?value never seen|an unseen (?:feature )?value)"
+         r" (?:with|in) (?:a|the) class (?:in|during) training from (?:receiving|being assigned)"
+         r" a probability of (?:exactly )?zero"),
         "Check that a count is added before estimating probabilities, rather than dropping the feature.",
+        (r"(?:does not|doesn't|cannot|fails to) (?:prevent|avoid)[^.!?]{0,120}\bzero\b",),
     ),
     Case(
         "text-03", "text", "In dropout, which units are used during training and when making predictions?",

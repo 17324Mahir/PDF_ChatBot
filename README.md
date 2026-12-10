@@ -1,6 +1,6 @@
 # Machine Learning Essentials · PDF chatbot
 
-Ask a question about the supplied 48-page textbook and inspect the evidence beside the answer. The same FastAPI service powers the browser and the required `POST /ask` endpoint. Citations show the page number printed in the book. A citation link opens the corresponding page in the PDF.
+Ask a question about the supplied 48-page textbook and inspect the evidence beside the answer. The same FastAPI service powers the browser and the `POST /ask` endpoint. Citations show the page number printed in the book. A citation link opens the corresponding page in the PDF.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ python -m app.ingest
 python -m app.search
 ```
 
-The first index build downloads the pinned MiniLM encoder and tokenizer (about 91 MB) and verifies their checksums. Subsequent runs verify the saved files. Unchanged PDF text, figures and embeddings are reused. A partial index rebuild re-embeds only changed passage text. The reference PDF, search descriptions and table geometry are included in this private repository.
+The first index build downloads the pinned MiniLM encoder and tokenizer (about 91 MB) and verifies their checksums. Subsequent runs verify the saved files. Unchanged PDF text, figures and embeddings are reused. A partial index rebuild re-embeds only changed passage text. The reference PDF, search descriptions and table geometry are included in this repository.
 
 The default model settings target Ollama. With Ollama running on the same computer, download the model once, then start the API.
 
@@ -63,6 +63,8 @@ Watch the [3-minute 23-second AI-produced walkthrough](demo/walkthrough.mp4) for
 
 The browser displays each checked answer part and its source as it arrives. To see multiple parts, try “How do bias and variance affect generalisation?” For a quick lookup, try “What is the definition of overfitting?” A matching glossary definition comes directly from the indexed book. Open the cited page to verify it.
 
+For a page lookup, ask “On which printed page can I find Figure 8.1.1?” The answer gives book page 35 and links to PDF page 39. You can also look up chapters, sections, tables and front matter.
+
 The original JSON API remains available. For streaming clients, `POST /ask/stream` accepts the same question and returns newline-delimited JSON. A `delta` carries displayable text and its citations. A `done` carries the complete answer, source list and server timings in milliseconds. A cached answer may arrive as a single `done` record. Only a completed response belongs in chat history. An `error` event or an interrupted connection means the request did not complete.
 
 ```sh
@@ -88,11 +90,12 @@ The layout maps and figure descriptions apply to this edition. Plot descriptions
 
 ## Tests and Docker
 
-With the API running on port 8000, run the model-backed evaluation below. The runner saves individual answers, citations and request times. A nonzero exit means at least one case missed its criteria.
+With the API running on port 8000, run the original 25 questions and the 50-case regression suite below. The latter checks page lookups, front matter, prose, tables, figures, calculations, decisions and appropriate refusals. The runner saves individual answers, citations and request times. A nonzero exit means at least one case missed its criteria.
 
 ```sh
 python -m unittest discover -s tests
 python -m tests.evaluate --output build/evaluation.json
+python -m tests.evaluate --suite book50 --output build/book50.json
 ```
 
 To run the application in Docker with a local Ollama service on the Docker Desktop host:
