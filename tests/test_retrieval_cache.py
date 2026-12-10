@@ -22,6 +22,28 @@ class CountingEncoder:
 
 
 class DocumentCacheTests(TestCase):
+    def test_legacy_index_returns_printed_pages_and_keeps_physical_source_lookup(self):
+        chunks = [
+            dict(id="p1-1", page=1, section="Title page", type="text", label=""),
+            dict(id="p2-1", page=2, section="Preface", type="text", label=""),
+            dict(id="figure-1.5.1", page=8, section="1.5 Workflow", type="figure",
+                 label="Figure 1.5.1", image="figure-1.5.1-123.png"),
+        ]
+        vector = np.zeros(384, dtype=np.float32).tobytes()
+        with TemporaryDirectory() as directory:
+            database = Path(directory) / "book.sqlite3"
+            with closing(sqlite3.connect(database)) as db, db:
+                db.execute("CREATE TABLE chunks (payload TEXT, vector BLOB)")
+                db.executemany("INSERT INTO chunks VALUES (?,?)",
+                               [(json.dumps(chunk), vector) for chunk in chunks])
+            with patch.object(search, "DATABASE", database), patch.object(search, "Encoder", CountingEncoder):
+                with closing(search.Search()) as index:
+                    self.assertEqual([(None, 1), ("ii", 2), (4, 8)],
+                                     [(c["page"], c["pdf_page"]) for c in index.chunks])
+                    figure = index.find("Show Figure 1.5.1")
+                    self.assertEqual(figure, index.by_source["1.5 Workflow", 8, "figure", "Figure 1.5.1"])
+                    self.assertEqual("figure-1.5.1-123.png", figure[0]["image"])
+
     def test_unchanged_extraction_skips_pdf_and_repairs_damaged_crops(self):
         with TemporaryDirectory() as directory:
             build = Path(directory)

@@ -5,8 +5,8 @@ let displayedSources = null;
 let previewRevision = null;
 const previews = new Map();
 
-function evidencePreview(source) {
-  const key = new URLSearchParams(source).toString();
+function evidencePreview({ section, pdf_page, type, label }) {
+  const key = new URLSearchParams({ section, pdf_page, type, label }).toString();
   if (!previews.has(key)) {
     const pending = fetch("/evidence?" + key).then((response) => {
       if (!response.ok) throw Error("Preview unavailable");
@@ -31,14 +31,12 @@ async function renderSource(source, container) {
   const block = node("section");
   block.className = "source";
   block.append(node("h3", source.label || source.section));
+  const pageLabel = source.page == null ? "Unnumbered page" : "Book p. " + source.page;
   const link = node(
     "a",
-    (source.label ? source.section + " · " : "") +
-      "PDF p. " +
-      source.page +
-      " ↗",
+    (source.label ? source.section + " · " : "") + pageLabel + " ↗",
   );
-  link.href = "/book.pdf#page=" + source.page;
+  link.href = "/book.pdf#page=" + source.pdf_page;
   link.target = "_blank";
   link.rel = "noopener";
   block.append(link);

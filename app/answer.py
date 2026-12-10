@@ -36,7 +36,7 @@ class ModelUnavailable(RuntimeError):
 
 
 def source(chunk):
-    return {name: chunk[name] for name in ("section", "page", "type", "label")}
+    return {name: chunk[name] for name in ("section", "page", "pdf_page", "type", "label")}
 
 
 def unknown():

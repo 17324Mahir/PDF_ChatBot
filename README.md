@@ -1,6 +1,6 @@
 # Machine Learning Essentials · PDF chatbot
 
-Ask a question about the supplied 48-page textbook and inspect the evidence beside the answer. The same FastAPI service powers the browser and the required `POST /ask` endpoint. Citations use the page number in the PDF viewer, starting at 1.
+Ask a question about the supplied 48-page textbook and inspect the evidence beside the answer. The same FastAPI service powers the browser and the required `POST /ask` endpoint. Citations show the page number printed in the book. A citation link opens the corresponding page in the PDF.
 
 ## Run locally
 
@@ -38,9 +38,9 @@ The GGUF is a separate model download. [Model file](https://huggingface.co/barto
 
 | Ask | What to check |
 | --- | --- |
-| Which algorithms are slow to scale to big data? | Look down the “Scales to big data” column. Only k-nearest neighbours and kernel SVM say “slow.” Table A.1.1, PDF p. 47. |
-| Loan tree: income above 40k, debt ratio 0.5. Approve? | Reject. Follow the right branch from the root and the yes branch at the debt node. Figure 7.1.1, PDF p. 33. Change 0.5 to 0.45 and it should approve. |
-| House-price model: 70 m², 5 years old. Price? | 40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars, or $179,500. Section 3.2, PDF p. 16. |
+| Which algorithms are slow to scale to big data? | Look down the “Scales to big data” column. Only k-nearest neighbours and kernel SVM say “slow.” Table A.1.1, book p. 43. |
+| Loan tree: income above 40k, debt ratio 0.5. Approve? | Reject. Follow the right branch from the root and the yes branch at the debt node. Figure 7.1.1, book p. 29. Change 0.5 to 0.45 and it should approve. |
+| House-price model: 70 m², 5 years old. Price? | 40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars, or $179,500. Section 3.2, book p. 12. |
 | What would the house-price model predict for two houses that are both 5 years old, one of 70 m² and one of 90 m²? | For a house-price question, the same age and two areas yield $179,500 and $221,500. Each substitution should be shown. |
 | What DOI does the textbook give for the original dropout paper? | An explicit “I don't know” and an empty sources list. |
 
@@ -50,8 +50,10 @@ curl -s http://127.0.0.1:8000/ask -H 'Content-Type: application/json' \
 ```
 
 ```json
-{"answer":"Reject. Income above 40000? yes. Debt ratio above 0.45? yes.","sources":[{"section":"7.1 Decision Trees","page":33,"type":"figure","label":"Figure 7.1.1"}]}
+{"answer":"Reject. Income above 40000? yes. Debt ratio above 0.45? yes.","sources":[{"section":"7.1 Decision Trees","page":29,"pdf_page":33,"type":"figure","label":"Figure 7.1.1"}]}
 ```
+
+In each source, `page` is the printed number. Front matter uses Roman numerals such as `"ii"`, and the unnumbered title page uses `null`. Use the one-based `pdf_page` for PDF links and `/evidence` requests.
 
 Invalid input returns HTTP 422. An unavailable book index or failed model request returns HTTP 503. `GET /health` checks the search index. Ask an uncached explanatory question such as “How do bias and variance affect generalisation?” to also test the model connection.
 
@@ -74,7 +76,7 @@ Each service process keeps up to 256 completed answers keyed by the exact questi
 
 ## How the book is read
 
-- **Text and maths.** Definitions and paragraphs form short evidence units. The longest ordinary text chunk in this edition is 96 whitespace-delimited words. Keeping a complete table, equation or worked example takes precedence over size. The page 16 model stays with its units and coefficients. Four numbered equations have checked transcriptions because the PDF draws fraction bars and positions superscripts separately.
+- **Text and maths.** Definitions and paragraphs form short evidence units. The longest ordinary text chunk in this edition is 96 whitespace-delimited words. Keeping a complete table, equation or worked example takes precedence over size. The model on book page 12 stays with its units and coefficients. Four numbered equations have checked transcriptions because the PDF draws fraction bars and positions superscripts separately.
 - **Tables.** PyMuPDF supplies text and positions. Small per-table maps identify row bands and column boundaries. Wrapped cell fragments are joined within their cell. The complete matrix, caption, section and page go into one chunk. This preserves the difference between “Needs scaling” and “Scales to big data” in the appendix.
 - **Figures.** Each of the 18 vector drawings is rendered from a checked crop. Codex inspected those renders and wrote the committed descriptions in `data/figures.json`. The description and caption are embedded together. The loan diagram also has its thresholds, branch labels and leaves recorded as a tree. Rebuilding requires no vision API.
 - **Search and answers.** A 384-dimensional MiniLM embedding finds related passages. SQLite FTS5 also ranks exact words, and explicit table or figure numbers get extra weight. Exact table and figure IDs resolve directly. For other questions, the answer layer receives up to six ranked chunks. Direct definitions, table filters, supported calculations and the loan decision use book evidence in Python. For model-backed questions, the server selects a context based on the question, checks each completed answer part and attaches page metadata from the index.

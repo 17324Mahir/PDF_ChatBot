@@ -9,7 +9,7 @@ from app.calculations import calculate
 from app.main import app
 
 
-EVIDENCE = {"type": "formula", "page": 16, "section": "3.2 Fitting by Least Squares", "label": "",
+EVIDENCE = {"type": "formula", "page": 12, "pdf_page": 16, "section": "3.2 Fitting by Least Squares", "label": "",
             "text": "A model for house prices (in thousands of dollars) learns an intercept of 40, "
                     "a weight of 2.1 on area in square metres, and a weight of −1.5 on age in years. "
                     "A 100 m² house aged 20 years is therefore predicted at 220 thousand dollars."}
